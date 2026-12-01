@@ -22,9 +22,17 @@ export default function ParallaxHero() {
   const titleX = useTransform(scrollYProgress, [0, 0.5], [0, -10]);
 
   // PLATS : cachés au chargement, puis remontent au scroll
-  const foodY = useTransform(scrollYProgress, [0, 0.65], ["100%", "0%"]);
+  const foodY = useTransform(
+    scrollYProgress,
+    [0, 0.80],
+    ["65%", "0%"]
+  );
   // Apparition progressive
-  const foodOpacity = useTransform(scrollYProgress, [0, 0.2], [0, 1]);
+  const foodOpacity = useTransform(
+    scrollYProgress,
+    [0, 0.08],
+    [1, 1]
+  );
 
   return (
     <section ref={sectionRef} className="relative z-20 h-[300vh] w-full">
@@ -46,7 +54,7 @@ export default function ParallaxHero() {
         />
 
         {/* TITRE : Parallax indépendant */}
-        <div className="relative z-20 flex h-full flex-col items-start ml-10 justify-center font-sans">
+        <div className="relative z-20 flex h-full flex-col items-start ml-10 justify-start mt-70 font-sans">
           <motion.h1
             style={{
               x: titleX,

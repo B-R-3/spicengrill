@@ -17,18 +17,6 @@ export default function Home() {
       {/* SECTION 333 */}
       <section className="relative z-10 w-full">
 
-        <div className="relative h-screen w-full">
-          <img
-            src="/333.png"
-            alt=""
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        </div>
-
-        <section className="h-screen">
-          Intro
-        </section>
-
         <ZoomParallax />
 
         <MenuSelection />
@@ -38,7 +26,7 @@ export default function Home() {
         <ReviewsMap/>
 
         <section className="h-screen">
-          Suite de la page
+          footer
         </section>
 
       </section>
