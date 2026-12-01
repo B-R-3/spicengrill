@@ -4,6 +4,7 @@ import ParallaxHero from "@/components/parallax-hero";
 import ZoomParallax from "@/components/parallax-zoom";
 import MenuSelection from "@/components/menu";
 import ImageCarousel from "@/components/imageCarousel";
+import ReviewsMap from "@/components/map";
 
 export default function Home() {
   return (
@@ -33,6 +34,8 @@ export default function Home() {
         <MenuSelection />
 
         <ImageCarousel />
+
+        <ReviewsMap/>
 
         <section className="h-screen">
           Suite de la page
