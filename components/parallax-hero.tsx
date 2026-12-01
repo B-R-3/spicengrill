@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useRef } from "react";
@@ -14,42 +13,23 @@ export default function ParallaxHero() {
   });
 
   // MONTAGNES : remontent progressivement
-  const mountainsY = useTransform(
-    scrollYProgress,
-    [0, 1],
-    [0, -250]
-  );
+  const mountainsY = useTransform(scrollYProgress, [0, 1], [0, -250]);
 
   // TITRE : déplacement vertical
-  const titleY = useTransform(
-    scrollYProgress,
-    [0, 0.5],
-    [0, -100]
-  );
+  const titleY = useTransform(scrollYProgress, [0, 0.5], [0, -100]);
 
   // TITRE : déplacement horizontal
-  const titleX = useTransform(
-    scrollYProgress,
-    [0, 0.5],
-    [0, -10]
-  );
+  const titleX = useTransform(scrollYProgress, [0, 0.5], [0, -10]);
 
-  // PLATS : montée lente et progressive
-  const foodY = useTransform(
-    scrollYProgress,
-    [0, 1],
-    [120, -80]
-  );
+  // PLATS : cachés au chargement, puis remontent au scroll
+  const foodY = useTransform(scrollYProgress, [0, 0.65], ["100%", "0%"]);
+  // Apparition progressive
+  const foodOpacity = useTransform(scrollYProgress, [0, 0.2], [0, 1]);
 
   return (
-    <section
-      ref={sectionRef}
-      className="relative z-20 h-[300vh] w-full"
-    >
-
+    <section ref={sectionRef} className="relative z-20 h-[300vh] w-full">
       {/* CONTENEUR STICKY PRINCIPAL */}
       <div className="sticky top-0 h-screen w-full overflow-hidden">
-
         {/* SKY : reste immobile */}
         <img
           src="/sky.png"
@@ -67,7 +47,6 @@ export default function ParallaxHero() {
 
         {/* TITRE : Parallax indépendant */}
         <div className="relative z-20 flex h-full flex-col items-start ml-10 justify-center font-sans">
-
           <motion.h1
             style={{
               x: titleX,
@@ -78,7 +57,6 @@ export default function ParallaxHero() {
             <span className="text-white">WINTER</span>{" "}
             <span className="text-blue-500">ARC</span>
           </motion.h1>
-
         </div>
 
         {/* PLATS : devant les montagnes */}
@@ -87,21 +65,21 @@ export default function ParallaxHero() {
           alt="Plats"
           style={{
             y: foodY,
+            opacity: foodOpacity,
           }}
           className="
-            absolute
-            z-30
-            bottom-0
-            left-1/2
-            w-[110vw]
-            max-w-none
-            h-auto
-            -translate-x-1/2
-            will-change-transform
-            pointer-events-none
-          "
+    absolute
+    z-30
+    bottom-0
+    left-1/2
+    w-[110vw]
+    max-w-none
+    h-auto
+    -translate-x-1/2
+    will-change-transform
+    pointer-events-none
+  "
         />
-
       </div>
     </section>
   );
