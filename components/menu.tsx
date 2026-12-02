@@ -507,19 +507,45 @@ function DrinksShowcase({
   onSelect: (i: number) => void;
 }) {
   return (
-    <div className="relative py-6 lg:py-10">
-      <div className="relative z-10 grid items-center gap-12 lg:grid-cols-[1fr_auto_1fr] lg:gap-16">
-        {/* Canette */}
+    <div className="relative z-10 flex h-full flex-col items-center justify-center gap-5 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-16">
+      {/* Centre : titres des saveurs au-dessus de la canette */}
+      <div className="flex flex-col items-center gap-5 lg:order-2">
         <div
-          className="relative mx-auto lg:order-2"
-          style={
-            {
-              '--ch': 'clamp(320px, 54vh, 500px)',
-              height: 'var(--ch)',
-              width: `calc(var(--ch) * ${CAN_RATIO.toFixed(4)})`,
-              perspective: 1000,
-            } as CSSProperties
-          }
+          role="group"
+          aria-label="Choisir une saveur"
+          className="relative z-20 flex items-center justify-center gap-4 sm:gap-8"
+        >
+          {DRINKS.map((d, i) => {
+            const isActive = i === index;
+
+            return (
+              <button
+                key={d.id}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => onSelect(i)}
+                className={[
+                  `${display.className} border-b-4 pb-1 text-xs uppercase tracking-wide transition-all duration-150 motion-reduce:transition-none sm:text-sm`,
+                  'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[color:var(--ink)]',
+                  isActive
+                    ? 'border-[var(--ink)]'
+                    : 'border-transparent opacity-60 hover:opacity-100',
+                ].join(' ')}
+              >
+                {d.name}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Canette : immobile, seule la transition la fait pivoter */}
+        <div
+          className="drink-can relative"
+          style={{
+            height: 'var(--ch)',
+            width: `calc(var(--ch) * ${CAN_RATIO.toFixed(4)})`,
+            perspective: 1000,
+          }}
         >
           <GhostWord drink={drink} from={from} />
 
@@ -529,13 +555,7 @@ function DrinksShowcase({
             className="absolute -bottom-4 left-1/2 h-5 w-[130%] -translate-x-1/2 rounded-[50%] bg-black/30 blur-md"
           />
 
-          <div
-            className="relative z-10 h-full w-full"
-            style={{
-              transform:
-                'rotateY(calc(var(--mx) * 12deg)) rotateX(calc(var(--my) * -6deg)) translate3d(calc(var(--mx) * 6px), calc(var(--my) * 6px), 0)',
-            }}
-          >
+          <div className="relative z-10 h-full w-full">
             {from && (
               <div key={`out-${from.id}`} aria-hidden="true" className="can-out absolute inset-0">
                 <Image
@@ -562,61 +582,30 @@ function DrinksShowcase({
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Nom, description et commande */}
-        <div className="flex flex-col items-center gap-5 text-center lg:order-1 lg:items-start lg:text-left">
-          <div key={drink.id} aria-live="polite" className="flex flex-col items-center gap-5 lg:items-start">
-            <div className="menu-pop">
-              <h3 className={`${display.className} -rotate-2 border-4 border-[var(--ink)] bg-white px-5 py-3 text-2xl uppercase leading-none shadow-[6px_6px_0_var(--ink)] sm:text-3xl`}>
-                {drink.name}
-              </h3>
-            </div>
-
-            <p className="max-w-xs text-lg font-semibold">{drink.description}</p>
+      {/* Texte : nom, description et commande, sur des cartes opaques pour rester lisibles */}
+      <div className="relative z-20 flex w-full max-w-[17rem] flex-col items-center gap-4 text-center lg:order-1 lg:items-start lg:text-left xl:max-w-xs">
+        <div key={drink.id} aria-live="polite" className="flex flex-col items-center gap-4 lg:items-start">
+          <div className="menu-pop">
+            <h3 className={`${display.className} -rotate-2 border-4 border-[var(--ink)] bg-white px-5 py-3 text-2xl uppercase leading-none shadow-[6px_6px_0_var(--ink)] sm:text-3xl`}>
+              {drink.name}
+            </h3>
           </div>
 
-          <Link
-            href="/commander"
-            className={`${display.className} -rotate-1 border-[3px] border-[var(--ink)] bg-[#FFD23F] px-6 py-3 text-sm uppercase text-[var(--ink)] shadow-[5px_5px_0_var(--ink)] transition-all duration-150 hover:-translate-y-1 hover:rotate-1 hover:shadow-[5px_9px_0_var(--ink)] active:translate-x-[5px] active:translate-y-[5px] active:shadow-none motion-reduce:transition-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[color:var(--ink)]`}
-          >
-            Commander
-          </Link>
+          <div className="menu-pop" style={{ animationDelay: '120ms' }}>
+            <p className="rotate-1 border-[3px] border-[var(--ink)] bg-white px-4 py-3 text-sm font-semibold leading-snug shadow-[5px_5px_0_var(--ink)] sm:text-base">
+              {drink.description}
+            </p>
+          </div>
         </div>
 
-        {/* Sélecteur de boissons */}
-        <div
-          role="group"
-          aria-label="Choisir une boisson"
-          className="flex justify-center gap-4 lg:order-3 lg:flex-col lg:items-end"
+        <Link
+          href="/commander"
+          className={`${display.className} -rotate-1 border-[3px] border-[var(--ink)] bg-[#FFD23F] px-6 py-3 text-sm uppercase text-[var(--ink)] shadow-[5px_5px_0_var(--ink)] transition-all duration-150 hover:-translate-y-1 hover:rotate-1 hover:shadow-[5px_9px_0_var(--ink)] active:translate-x-[5px] active:translate-y-[5px] active:shadow-none motion-reduce:transition-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[color:var(--ink)]`}
         >
-          {DRINKS.map((d, i) => {
-            const isActive = i === index;
-
-            return (
-              <button
-                key={d.id}
-                type="button"
-                aria-pressed={isActive}
-                aria-label={d.name}
-                onClick={() => onSelect(i)}
-                className={[
-                  'relative h-28 w-20 shrink-0 border-[3px] border-[var(--ink)] p-1 transition-all duration-150 motion-reduce:transition-none',
-                  'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[color:var(--ink)]',
-                  isActive
-                    ? 'translate-x-[5px] translate-y-[5px] bg-[#FFD23F] shadow-none'
-                    : 'bg-white shadow-[5px_5px_0_var(--ink)] hover:-translate-y-1 hover:-rotate-1 hover:shadow-[5px_9px_0_var(--ink)]',
-                ].join(' ')}
-              >
-                <span
-                  className="relative block h-full w-full overflow-hidden"
-                  style={{ background: drinkBg(d) }}
-                >
-                  <Image src={d.can} alt="" aria-hidden="true" fill sizes="80px" className="object-contain p-1" />
-                </span>
-              </button>
-            );
-          })}
-        </div>
+          Commander
+        </Link>
       </div>
     </div>
   );
@@ -784,6 +773,12 @@ export default function MenuSelection() {
           50% { transform: translateY(var(--fy)) rotate(calc(var(--r) + var(--dr))); }
         }
 
+        /* Hauteur de la canette : s'adapte pour que la section tienne dans 100vh */
+        .drink-can { --ch: clamp(180px, calc(100svh - 540px), 520px); }
+        @media (min-width: 1024px) {
+          .drink-can { --ch: clamp(200px, calc(100svh - 500px), 520px); }
+        }
+
         @media (prefers-reduced-motion: no-preference) {
           .menu-pop { animation: menu-pop .5s cubic-bezier(.3,1.5,.5,1) both; }
           .menu-card { animation: menu-card .55s cubic-bezier(.2,.8,.2,1) both; }
@@ -808,7 +803,7 @@ export default function MenuSelection() {
             backgroundColor: isDrinks ? activeDrink.from : undefined,
           } as CSSProperties
         }
-        className={`${isDrinks ? '' : active.bg} relative overflow-hidden px-5 py-28 text-[var(--ink)] transition-colors duration-700 sm:px-8 lg:px-12 lg:py-40 [clip-path:polygon(0_4vw,100%_0,100%_calc(100%_-_4vw),0_100%)]`}
+        className={`${isDrinks ? '' : active.bg} flex min-h-[100svh] flex-col px-5 pb-[calc(4vw+0.75rem)] pt-[calc(4vw+1.25rem)] sm:px-8 lg:h-[100svh] lg:min-h-[720px] lg:px-12 relative overflow-hidden text-[var(--ink)] transition-colors duration-700 [clip-path:polygon(0_4vw,100%_0,100%_calc(100%_-_4vw),0_100%)]`}
       >
         {/* Décor immersif des boissons : fond + fruits arrière-plan */}
         {isDrinks && (
@@ -830,7 +825,7 @@ export default function MenuSelection() {
           />
         )}
 
-        <div className="relative z-10 mx-auto max-w-6xl">
+        <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col">
           {/* Titre */}
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-6">
             <h2
@@ -852,7 +847,7 @@ export default function MenuSelection() {
           <div
             role="group"
             aria-label="Catégories de la carte"
-            className="-mx-5 mt-12 flex justify-start gap-4 overflow-x-auto px-5 pb-4 pr-6 pt-1 sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0"
+            className={`-mx-5 flex justify-start gap-4 overflow-x-auto px-5 pb-4 pr-6 pt-1 sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 mt-6`}
           >
             {CATEGORIES.map((category) => {
               const isActive = category.id === activeId;
@@ -880,13 +875,15 @@ export default function MenuSelection() {
             })}
           </div>
 
-          <p className="mx-auto mt-8 max-w-xl text-center text-lg font-semibold">
-            {active.intro}
-          </p>
+          {!isDrinks && (
+            <p className="mx-auto mt-4 max-w-xl text-center text-lg font-semibold">
+              {active.intro}
+            </p>
+          )}
 
           {/* Légende des plats */}
           {!isDrinks && !isEmpty && (
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm font-medium">
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm font-medium">
               <span className="inline-flex items-center gap-2">
                 <DietMark veg /> Végétarien
               </span>
@@ -903,7 +900,7 @@ export default function MenuSelection() {
 
           {/* Contenu */}
           {isDrinks ? (
-            <div key={active.id} className="relative z-10 mt-16 pb-12 lg:pb-16">
+            <div key={active.id} className="relative z-10 mt-4 min-h-0 flex-1">
               <DrinksShowcase
                 index={drinkIndex}
                 drink={activeDrink}
@@ -912,7 +909,7 @@ export default function MenuSelection() {
               />
             </div>
           ) : isEmpty ? (
-            <div key={active.id} className="mt-16 pb-12 lg:pb-16">
+            <div key={active.id} className="flex min-h-0 flex-1 items-center py-8">
               <div className="menu-pop mx-auto max-w-md">
                 <p className="rotate-1 border-4 border-dashed border-[var(--ink)] px-6 py-10 text-center text-lg font-semibold">
                   Les sauces arrivent bientôt.
@@ -922,19 +919,19 @@ export default function MenuSelection() {
           ) : (
             <ul
               key={active.id}
-              className="mt-16 grid gap-x-8 gap-y-14 pb-12 sm:grid-cols-2 lg:grid-cols-4 lg:pb-16"
+              className="mt-8 grid min-h-0 flex-1 gap-x-8 gap-y-14 pb-6 sm:grid-cols-2 lg:mt-6 lg:grid-cols-4 lg:grid-rows-1 lg:gap-y-0 lg:pb-4"
             >
               {active.dishes.map((dish, index) => (
                 <li
                   key={`${active.id}-${dish.name}`}
                   className={[
-                    'group relative transition-transform duration-300 hover:-translate-y-2 hover:rotate-0 motion-reduce:transition-none lg:even:mt-10',
+                    'group relative transition-transform duration-300 hover:-translate-y-2 hover:rotate-0 motion-reduce:transition-none lg:even:mt-6',
                     TILTS[index % TILTS.length],
                   ].join(' ')}
                 >
-                  <div className="menu-card" style={{ animationDelay: `${index * 90}ms` }}>
+                  <div className="menu-card lg:h-full" style={{ animationDelay: `${index * 90}ms` }}>
                     <div
-                      className={`relative aspect-[2/3] overflow-hidden bg-[var(--ink)] transition-shadow duration-300 motion-reduce:transition-none ${SHADOWS[(index + activeIndex) % SHADOWS.length]}`}
+                      className={`relative aspect-[2/3] overflow-hidden bg-[var(--ink)] lg:aspect-auto lg:h-full transition-shadow duration-300 motion-reduce:transition-none ${SHADOWS[(index + activeIndex) % SHADOWS.length]}`}
                     >
                       <Image
                         src={dish.image}
@@ -981,10 +978,11 @@ export default function MenuSelection() {
           )}
 
           {/* Appel à l'action */}
-          <div className="mt-8 flex flex-col items-center gap-4 text-center">
+          {!isDrinks && (
+          <div className="mt-5 flex flex-col items-center gap-3 text-center lg:flex-row lg:justify-center lg:gap-6">
             <Link
               href="/commander"
-              className={`${display.className} -rotate-1 border-[3px] border-[var(--ink)] bg-[#FFD23F] px-8 py-4 text-base uppercase text-[var(--ink)] shadow-[6px_6px_0_var(--ink)] transition-all duration-150 hover:-translate-y-1 hover:rotate-1 hover:shadow-[6px_10px_0_var(--ink)] active:translate-x-[6px] active:translate-y-[6px] active:shadow-none motion-reduce:transition-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[color:var(--ink)]`}
+              className={`${display.className} -rotate-1 border-[3px] border-[var(--ink)] bg-[#FFD23F] px-6 py-3 text-sm uppercase text-[var(--ink)] shadow-[6px_6px_0_var(--ink)] transition-all duration-150 hover:-translate-y-1 hover:rotate-1 hover:shadow-[6px_10px_0_var(--ink)] active:translate-x-[6px] active:translate-y-[6px] active:shadow-none motion-reduce:transition-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[color:var(--ink)]`}
             >
               Toute la carte et commander
             </Link>
@@ -993,6 +991,7 @@ export default function MenuSelection() {
               Prix et disponibilités à jour sur la commande en ligne.
             </p>
           </div>
+          )}
         </div>
 
         {/* Fruits de premier plan (devant le contenu, sans bloquer les clics) */}
