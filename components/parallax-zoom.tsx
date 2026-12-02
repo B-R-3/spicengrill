@@ -27,32 +27,32 @@ type ZoomParallaxProps = {
  */
 const DEFAULT_IMAGES: Picture[] = [
   {
-    src: "https://picsum.photos/seed/zoom-center-42/1600/1000",
-    alt: "Image centrale",
+    src: "/tony.png",
+    alt: " centrale",
   },
   {
-    src: "https://picsum.photos/seed/zoom-haut-17/1200/800",
-    alt: "Image aléatoire 2",
+    src: "/Bowl.jpg",
+    alt: "  2",
   },
   {
-    src: "https://picsum.photos/seed/zoom-gauche-88/800/1200",
-    alt: "Image aléatoire 3",
+    src: "/Madras.jpg",
+    alt: "  3",
   },
   {
-    src: "https://picsum.photos/seed/zoom-droite-03/1000/1000",
-    alt: "Image aléatoire 4",
+    src: "/naanza.jpg",
+    alt: "  4",
   },
   {
-    src: "https://picsum.photos/seed/zoom-bas-61/1000/1000",
-    alt: "Image aléatoire 5",
+    src: "/chiken.jpg",
+    alt: "5",
   },
   {
-    src: "https://picsum.photos/seed/zoom-bas-gauche-25/1200/800",
-    alt: "Image aléatoire 6",
+    src: "/2.jpg",
+    alt: "6",
   },
   {
-    src: "https://picsum.photos/seed/zoom-bas-droite-79/800/800",
-    alt: "Image aléatoire 7",
+    src: "/Yellow.jpg",
+    alt: "7",
   },
 ];
 
@@ -63,7 +63,7 @@ const DEFAULT_IMAGES: Picture[] = [
  * - scale          : index du tableau de scales ci-dessous
  */
 const LAYOUT = [
-  { width: "25vw", height: "25vh", top: "0vh", left: "0vw", scaleIndex: 0 }, // centre
+  { width: "20vw", height: "20vh", top: "0vh", left: "0vw", scaleIndex: 0 }, // centre
   { width: "35vw", height: "30vh", top: "-30vh", left: "5vw", scaleIndex: 1 },
   { width: "20vw", height: "45vh", top: "-10vh", left: "-25vw", scaleIndex: 2 },
   { width: "25vw", height: "25vh", top: "0vh", left: "27.5vw", scaleIndex: 1 },
@@ -170,7 +170,9 @@ export default function ZoomParallax({
                   fill
                   sizes="100vw"
                   priority={index === 0}
-                  style={{ objectFit: "cover" }}
+                  style={{
+                    objectFit: index === 0 ? "contain" : "cover",
+                  }}
                 />
               </div>
             </motion.div>

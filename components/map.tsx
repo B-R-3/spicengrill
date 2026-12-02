@@ -263,7 +263,7 @@ export default function ReviewsMap() {
               {/* Teinte turquoise multipliée sur la carte en niveaux de gris */}
               <div
                 aria-hidden="true"
-                className={`pointer-events-none absolute inset-0 bg-[#4DEBD2] mix-blend-multiply transition-opacity duration-500 ${
+                className={`pointer-events-none absolute inset-0  mix-blend-multiply transition-opacity duration-500 ${
                   styledMap ? 'opacity-100' : 'opacity-0'
                 }`}
               />
@@ -275,7 +275,7 @@ export default function ReviewsMap() {
                 onClick={() => setStyledMap((v) => !v)}
                 className={`${display.className} absolute right-4 top-4 rotate-2 border-[3px] border-[var(--ink)] bg-[#FFD23F] px-3 py-2 text-xs uppercase shadow-[4px_4px_0_var(--ink)] transition-all duration-150 hover:-translate-y-0.5 hover:rotate-0 motion-reduce:transition-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[color:var(--ink)]`}
               >
-                {styledMap ? 'Couleurs d’origine' : 'Vue stylée'}
+                {styledMap ? 'Couleurs d’origine' : 'Noir et blanc'}
               </button>
 
               {/* Fiche pratique */}
