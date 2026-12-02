@@ -1,8 +1,7 @@
-
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import type { CSSProperties, PointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { CSSProperties, RefObject } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Archivo_Black, DM_Sans, Mukta } from 'next/font/google';
@@ -21,20 +20,19 @@ type Dish = {
   spice: Spice;
 };
 
-type Sticker = { cx: number; cy: number };
-
 type Drink = {
   id: string;
   name: string;
+  /** Mot géant affiché derrière la canette */
   ghost: string;
   description: string;
-  image: string;
-  stickers: [Sticker, Sticker];
-  color: string;
-  accent: string;
-  glow: string;
-  ornament: string;
-  secondaryOrnament: string;
+  /** Canette détourée (PNG/WebP transparent) */
+  can: string;
+  /** Dégradé de fond (haut → bas) */
+  from: string;
+  to: string;
+  /** Fruits utilisés pour le décor (noms de fichiers dans /public/drinks) */
+  fruits: { big: string[]; small: string[] };
 };
 
 type Category = {
@@ -147,229 +145,421 @@ const CATEGORIES: Category[] = [
   },
 ];
 
+/* -------------------------------------------------------------------------- */
+/*  BOISSONS                                                                  */
+/* -------------------------------------------------------------------------- */
+
 const DRINKS: Drink[] = [
   {
     id: 'mangue',
     name: 'Mangue',
     ghost: 'MANGUE',
     description: 'Mangue bien mûre, douce et solaire. Servie glacée.',
-    image: '/mangue.png',
-    color: '#F6A623',
-    accent: '#FFD95A',
-    glow: '#FFF0A8',
-    ornament: '🥭',
-    secondaryOrnament: '🍊',
-    stickers: [
-      { cx: 0.13, cy: 0.4 },
-      { cx: 0.85, cy: 0.77 },
-    ],
+    can: '/drinks/can-mangue.webp',
+    from: '#FFC83D',
+    to: '#FF9A1F',
+    fruits: {
+      big: ['mangue-cubes', 'mangue-tranche', 'mangue-cubes'],
+      small: ['mangue-tranche', 'mangue-cubes'],
+    },
   },
   {
     id: 'passion',
     name: 'Ananas passion',
     ghost: 'PASSION',
     description: 'Ananas juteux et fruit de la passion, vif et acidulé.',
-    image: '/passion.png',
-    color: '#F17B35',
-    accent: '#FFD34E',
-    glow: '#E8A2C8',
-    ornament: '🟣',
-    secondaryOrnament: '🍍',
-    stickers: [
-      { cx: 0.85, cy: 0.77 },
-      { cx: 0.32, cy: 0.09 },
-    ],
+    can: '/drinks/can-passion.webp',
+    from: '#CDBBFF',
+    to: '#8F73F0',
+    fruits: {
+      big: ['passion', 'ananas', 'passion'],
+      small: ['ananas', 'passion'],
+    },
   },
   {
     id: 'rose',
     name: 'Rose',
     ghost: 'ROSE',
     description: 'Pétales de rose, léger et floral. Parfait après un curry.',
-    image: '/rose.png',
-    color: '#E879A4',
-    accent: '#FFC1D6',
-    glow: '#FFE6EF',
-    ornament: '🌹',
-    secondaryOrnament: '🌸',
-    stickers: [
-      { cx: 0.9, cy: 0.52 },
-      { cx: 0.14, cy: 0.09 },
-    ],
+    can: '/drinks/can-rose.webp',
+    from: '#FFB6D0',
+    to: '#EE6C9E',
+    fruits: {
+      big: ['rose', 'petale-g', 'petale-c'],
+      small: ['petale-a', 'petale-b', 'petale-d', 'petale-e', 'petale-f'],
+    },
   },
 ];
 
-const STICKER_ZOOM = 3.5;
-const IMAGE_RATIO = 960 / 720;
+/** Dimensions réelles des fruits détourés (pour next/image) */
+const FRUIT_DIMS: Record<string, [number, number]> = {
+  ananas: [349, 366],
+  'mangue-tranche': [359, 374],
+  'mangue-cubes': [416, 366],
+  passion: [340, 358],
+  rose: [414, 365],
+  'pomme-a': [389, 293],
+  'pomme-b': [303, 294],
+  'petale-a': [234, 164],
+  'petale-b': [272, 194],
+  'petale-c': [276, 223],
+  'petale-d': [150, 159],
+  'petale-e': [245, 156],
+  'petale-f': [155, 221],
+  'petale-g': [306, 292],
+};
 
-const clamp = (n: number, min: number, max: number) =>
-  Math.min(Math.max(n, min), max);
+/** Les pétales sont plus petits que les fruits à taille égale */
+const FRUIT_SCALE: Record<string, number> = {
+  'petale-a': 0.75,
+  'petale-b': 0.75,
+  'petale-c': 0.8,
+  'petale-d': 0.6,
+  'petale-e': 0.7,
+  'petale-f': 0.6,
+  'petale-g': 0.8,
+};
 
-function stickerStyle(image: string, { cx, cy }: Sticker): CSSProperties {
-  const s = STICKER_ZOOM;
-  const sy = s * IMAGE_RATIO;
-  const x = clamp(cx, 0.5 / s, 1 - 0.5 / s);
-  const y = clamp(cy, 0.5 / sy, 1 - 0.5 / sy);
+const CAN_RATIO = 397 / 1050;
+
+type Tier = 'lg' | 'md' | 'sm';
+
+const TIER_SIZE: Record<Tier, string> = {
+  lg: 'clamp(84px, 13vw, 220px)',
+  md: 'clamp(60px, 9vw, 150px)',
+  sm: 'clamp(42px, 6vw, 96px)',
+};
+
+type Fruit = {
+  id: string;
+  src: string;
+  w: number;
+  h: number;
+  tier: Tier;
+  scale: number;
+  x: number; // % de la section
+  y: number; // % de la section
+  rot: number;
+  flip: boolean;
+  depth: number; // amplitude du mouvement à la souris (px)
+  fy: number; // amplitude de la flottaison (px)
+  dr: number; // rotation de la flottaison (deg)
+  dur: number;
+  delay: number;
+};
+
+/* Générateur pseudo-aléatoire déterministe : positions « aléatoires » mais stables */
+const hashStr = (s: string) => {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+};
+
+const mulberry32 = (seed: number) => () => {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
+/**
+ * Répartit les fruits au hasard autour de la canette.
+ * `seed` change à chaque clic sur une saveur → nouvelle disposition.
+ */
+function buildFruits(drink: Drink, seed: number): { back: Fruit[]; front: Fruit[] } {
+  const rnd = mulberry32(hashStr(drink.id) + seed * 7919);
+  const { big, small } = drink.fruits;
+
+  const plan: { tier: Tier; n: number; pool: string[] }[] = [
+    { tier: 'lg', n: 3, pool: big },
+    { tier: 'md', n: 4, pool: [...big, ...small] },
+    { tier: 'sm', n: 4, pool: small },
+  ];
+
+  const placed: { x: number; y: number }[] = [];
+  const all: Fruit[] = [];
+
+  plan.forEach(({ tier, n, pool }) => {
+    const offset = Math.floor(rnd() * pool.length);
+    const minDist = tier === 'lg' ? 24 : tier === 'md' ? 15 : 10;
+    const clearCenter = tier === 'lg' ? 20 : 11;
+    const [yMin, yMax] = tier === 'lg' ? [42, 94] : [8, 94];
+
+    for (let i = 0; i < n; i++) {
+      let x = 50;
+      let y = 50;
+
+      for (let t = 0; t < 40; t++) {
+        x = 3 + rnd() * 94;
+        y = yMin + rnd() * (yMax - yMin);
+
+        const farFromCan = Math.abs(x - 50) >= clearCenter;
+        const farFromOthers = placed.every((p) => Math.hypot(p.x - x, (p.y - y) * 0.6) >= minDist);
+
+        if (farFromCan && farFromOthers) break;
+      }
+
+      placed.push({ x, y });
+
+      const name = pool[(offset + i) % pool.length];
+      const [w, h] = FRUIT_DIMS[name];
+
+      all.push({
+        id: `${drink.id}-${seed}-${tier}-${i}`,
+        src: `/drinks/${name}.webp`,
+        w,
+        h,
+        tier,
+        scale: FRUIT_SCALE[name] ?? 1,
+        x,
+        y,
+        rot: (rnd() - 0.5) * 70,
+        flip: rnd() > 0.5,
+        depth: tier === 'lg' ? 55 + rnd() * 25 : tier === 'md' ? 28 + rnd() * 16 : 12 + rnd() * 12,
+        fy: -(10 + rnd() * 16),
+        dr: (rnd() - 0.5) * 16,
+        dur: 5 + rnd() * 4,
+        delay: rnd() * 5,
+      });
+    }
+  });
 
   return {
-    backgroundImage: `url(${image})`,
-    backgroundSize: `${s * 100}% auto`,
-    backgroundPosition: `${((x * s - 0.5) / (s - 1)) * 100}% ${((y * sy - 0.5) / (sy - 1)) * 100}%`,
+    front: all.filter((f) => f.tier === 'lg'),
+    back: all.filter((f) => f.tier !== 'lg'),
   };
 }
 
+const drinkBg = (d: Drink) => `linear-gradient(180deg, ${d.from} 0%, ${d.to} 100%)`;
+
+/** Décalage lié à la souris (variables --mx / --my entre -1 et 1) */
 const layer = (depth: number): CSSProperties => ({
-  transform: `translate3d(calc(var(--mx) * ${depth}px), calc(var(--my) * ${depth}px + var(--sp) * ${depth * 2}px), 0)`,
+  transform: `translate3d(calc(var(--mx) * ${depth}px), calc(var(--my) * ${depth}px), 0)`,
 });
 
-const STICKER_POS = [
-  'absolute -left-12 top-4 sm:-left-16 lg:-left-28 lg:top-10',
-  'absolute -right-10 bottom-8 sm:-right-14 lg:-right-24 lg:bottom-12',
-];
-
-const STICKER_TILT = ['-rotate-6', 'rotate-6'];
-
-function DrinksShowcase({
-  index,
-  onSelect,
-}: {
-  index: number;
-  onSelect: (i: number) => void;
-}) {
-  const [prevIndex, setPrevIndex] = useState<number | null>(null);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const reducedRef = useRef(false);
-  const drink = DRINKS[index];
-
-  const select = (i: number) => {
-    if (i === index) return;
-    setPrevIndex(index);
-    onSelect(i);
-  };
-
+/**
+ * Suit la souris sur toute la section et écrit --mx / --my (-1 → 1)
+ * avec un lissage (lerp) pour que les fruits glissent doucement.
+ */
+function usePointerParallax(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
-    const el = rootRef.current;
+    const el = ref.current;
     if (!el) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    reducedRef.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedRef.current) return;
-
+    const target = { x: 0, y: 0 };
+    const current = { x: 0, y: 0 };
     let raf = 0;
 
-    const update = () => {
-      raf = 0;
+    const tick = () => {
+      current.x += (target.x - current.x) * 0.08;
+      current.y += (target.y - current.y) * 0.08;
+
+      el.style.setProperty('--mx', current.x.toFixed(4));
+      el.style.setProperty('--my', current.y.toFixed(4));
+
+      const settled = Math.abs(target.x - current.x) < 0.001 && Math.abs(target.y - current.y) < 0.001;
+      raf = settled ? 0 : requestAnimationFrame(tick);
+    };
+
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
       const rect = el.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const progress = (rect.top + rect.height / 2 - vh / 2) / vh;
-      el.style.setProperty('--sp', clamp(progress, -1, 1).toFixed(3));
+      target.x = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+      target.y = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      kick();
     };
 
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
+    const onLeave = () => {
+      target.x = 0;
+      target.y = 0;
+      kick();
     };
 
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerleave', onLeave);
 
     return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerleave', onLeave);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [ref]);
+}
 
-  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== 'mouse' || reducedRef.current) return;
+/** Fond de la section : l'ancienne couleur est recouverte par la nouvelle, de droite à gauche */
+function DrinkBackdrop({ drink, from }: { drink: Drink; from: Drink | null }) {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
+      <div className="absolute inset-0" style={{ background: drinkBg(from ?? drink) }} />
+      {from && (
+        <div
+          key={drink.id}
+          className="drink-sweep absolute inset-0"
+          style={{ background: drinkBg(drink) }}
+        />
+      )}
+    </div>
+  );
+}
 
-    const el = rootRef.current;
-    if (!el) return;
+/** Fruits flottants. `mode` : entrée (depuis la droite) ou sortie (vers la gauche) */
+function FruitLayer({
+  fruits,
+  mode,
+  className,
+}: {
+  fruits: Fruit[];
+  mode: 'in' | 'out';
+  className: string;
+}) {
+  return (
+    <div aria-hidden="true" className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}>
+      {fruits.map((f, i) => (
+        <div
+          key={f.id}
+          className="absolute will-change-transform"
+          style={{
+            left: `${f.x}%`,
+            top: `${f.y}%`,
+            width: `calc(${TIER_SIZE[f.tier]} * ${f.scale})`,
+            transform: `translate3d(calc(-50% + var(--mx) * -${f.depth}px), calc(-50% + var(--my) * -${f.depth}px), 0)`,
+          }}
+        >
+          <div
+            className={mode === 'in' ? 'fruit-in' : 'fruit-out'}
+            style={{ animationDelay: mode === 'in' ? `${0.25 + i * 0.07}s` : `${i * 0.04}s` }}
+          >
+            <div
+              className="fruit-float"
+              style={
+                {
+                  '--r': `${f.rot}deg`,
+                  '--fy': `${f.fy}px`,
+                  '--dr': `${f.dr}deg`,
+                  transform: `rotate(${f.rot}deg)`,
+                  animationDuration: `${f.dur}s`,
+                  animationDelay: `-${f.delay}s`,
+                  filter: f.tier === 'sm' ? undefined : 'drop-shadow(0 16px 14px rgba(0,0,0,0.22))',
+                } as CSSProperties
+              }
+            >
+              <Image
+                src={f.src}
+                alt=""
+                width={f.w}
+                height={f.h}
+                sizes="220px"
+                draggable={false}
+                className="h-auto w-full select-none"
+                style={f.flip ? { transform: 'scaleX(-1)' } : undefined}
+              />
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
-    const rect = el.getBoundingClientRect();
-
-    el.style.setProperty('--mx', (((e.clientX - rect.left) / rect.width - 0.5) * 2).toFixed(3));
-    el.style.setProperty('--my', (((e.clientY - rect.top) / rect.height - 0.5) * 2).toFixed(3));
-  };
-
-  const onPointerLeave = () => {
-    rootRef.current?.style.setProperty('--mx', '0');
-    rootRef.current?.style.setProperty('--my', '0');
-  };
-
-  const smooth = 'transition-transform duration-300 ease-out motion-reduce:transition-none';
+/** Grand mot blanc derrière la canette : l'ancien sort à gauche, le nouveau arrive par la droite */
+function GhostWord({ drink, from }: { drink: Drink; from: Drink | null }) {
+  const word = (d: Drink, cls: string) => (
+    <div key={`${cls}-${d.id}`} className={`absolute inset-0 flex items-center justify-center ${cls}`}>
+      <span
+        className={`${display.className} select-none whitespace-nowrap uppercase leading-none text-white`}
+        style={{ fontSize: `min(${(88 / (d.ghost.length * 0.8)).toFixed(1)}vw, 22rem)` }}
+      >
+        {d.ghost}
+      </span>
+    </div>
+  );
 
   return (
     <div
-      ref={rootRef}
-      onPointerMove={onPointerMove}
-      onPointerLeave={onPointerLeave}
-      style={{ '--sp': 0, '--mx': 0, '--my': 0 } as CSSProperties}
-      className="relative py-6 lg:py-10"
+      aria-hidden="true"
+      className="pointer-events-none absolute left-1/2 top-1/2 h-full w-screen -translate-x-1/2 -translate-y-1/2"
     >
-      {/* Grand nom de la boisson en arrière-plan */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
-        <div
-          className={smooth}
-          style={{ transform: 'translate3d(calc(var(--sp) * -18%), calc(var(--my) * -14px), 0)' }}
-        >
-          <span
-            key={drink.id}
-            className={`${display.className} drink-ghost inline-block select-none whitespace-nowrap text-[30vw] leading-none text-white/40 sm:text-[22vw] lg:text-[17rem]`}
-          >
-            {`${drink.ghost} ${drink.ghost} ${drink.ghost}`}
-          </span>
-        </div>
+      <div className="absolute inset-0" style={layer(14)}>
+        {from && word(from, 'ghost-out')}
+        {word(drink, from ? 'ghost-in' : '')}
       </div>
+    </div>
+  );
+}
 
+function DrinksShowcase({
+  index,
+  drink,
+  from,
+  onSelect,
+}: {
+  index: number;
+  drink: Drink;
+  from: Drink | null;
+  onSelect: (i: number) => void;
+}) {
+  return (
+    <div className="relative py-6 lg:py-10">
       <div className="relative z-10 grid items-center gap-12 lg:grid-cols-[1fr_auto_1fr] lg:gap-16">
         {/* Canette */}
-        <div className="relative mx-auto w-[min(70vw,300px)] lg:order-2 lg:w-[340px] [perspective:1000px]">
+        <div
+          className="relative mx-auto lg:order-2"
+          style={
+            {
+              '--ch': 'clamp(320px, 54vh, 500px)',
+              height: 'var(--ch)',
+              width: `calc(var(--ch) * ${CAN_RATIO.toFixed(4)})`,
+              perspective: 1000,
+            } as CSSProperties
+          }
+        >
+          <GhostWord drink={drink} from={from} />
+
+          {/* Ombre au sol */}
           <div
-            className={`relative ${smooth}`}
+            aria-hidden="true"
+            className="absolute -bottom-4 left-1/2 h-5 w-[130%] -translate-x-1/2 rounded-[50%] bg-black/30 blur-md"
+          />
+
+          <div
+            className="relative z-10 h-full w-full"
             style={{
               transform:
-                'translate3d(0, calc(var(--sp) * 28px), 0) rotate(-2deg) rotateY(calc(var(--mx) * 9deg)) rotateX(calc(var(--my) * -9deg))',
+                'rotateY(calc(var(--mx) * 12deg)) rotateX(calc(var(--my) * -6deg)) translate3d(calc(var(--mx) * 6px), calc(var(--my) * 6px), 0)',
             }}
           >
-            <div className="relative aspect-[3/4] overflow-hidden bg-[var(--ink)] shadow-[12px_12px_0_var(--ink)]">
-              <div className={`absolute -inset-4 ${smooth}`} style={layer(-14)}>
-                {prevIndex !== null && (
-                  <Image
-                    key={`prev-${DRINKS[prevIndex].id}`}
-                    src={DRINKS[prevIndex].image}
-                    alt=""
-                    aria-hidden="true"
-                    fill
-                    sizes="340px"
-                    className="object-cover"
-                  />
-                )}
-
+            {from && (
+              <div key={`out-${from.id}`} aria-hidden="true" className="can-out absolute inset-0">
                 <Image
-                  key={drink.id}
-                  src={drink.image}
-                  alt={`Canette Culture of Flavor, ${drink.name}`}
-                  fill
-                  priority={index === 0}
-                  sizes="340px"
-                  onAnimationEnd={() => setPrevIndex(null)}
-                  className="drink-wipe object-cover"
+                  src={from.can}
+                  alt=""
+                  width={397}
+                  height={1050}
+                  sizes="260px"
+                  className="h-full w-full object-contain"
                 />
               </div>
-            </div>
+            )}
 
-            {/* Zooms circulaires */}
-            {drink.stickers.map((sticker, i) => (
-              <div key={`${drink.id}-${i}`} aria-hidden="true" className={STICKER_POS[i]}>
-                <div className={smooth} style={layer(i === 0 ? 36 : 60)}>
-                  <div className="menu-pop" style={{ animationDelay: `${180 + i * 120}ms` }}>
-                    <div
-                      className={`${STICKER_TILT[i]} aspect-square w-24 rounded-full border-4 border-[var(--ink)] bg-no-repeat shadow-[5px_5px_0_var(--ink)] sm:w-32 lg:w-40`}
-                      style={stickerStyle(drink.image, sticker)}
-                    />
-                  </div>
-                </div>
-              </div>
-            ))}
+            <div key={drink.id} className={`absolute inset-0 ${from ? 'can-in' : ''}`}>
+              <Image
+                src={drink.can}
+                alt={`Canette Culture of Flavor, ${drink.name}`}
+                width={397}
+                height={1050}
+                priority
+                sizes="260px"
+                className="h-full w-full object-contain"
+              />
+            </div>
           </div>
         </div>
 
@@ -408,7 +598,7 @@ function DrinksShowcase({
                 type="button"
                 aria-pressed={isActive}
                 aria-label={d.name}
-                onClick={() => select(i)}
+                onClick={() => onSelect(i)}
                 className={[
                   'relative h-28 w-20 shrink-0 border-[3px] border-[var(--ink)] p-1 transition-all duration-150 motion-reduce:transition-none',
                   'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[color:var(--ink)]',
@@ -417,8 +607,11 @@ function DrinksShowcase({
                     : 'bg-white shadow-[5px_5px_0_var(--ink)] hover:-translate-y-1 hover:-rotate-1 hover:shadow-[5px_9px_0_var(--ink)]',
                 ].join(' ')}
               >
-                <span className="relative block h-full w-full overflow-hidden">
-                  <Image src={d.image} alt="" aria-hidden="true" fill sizes="80px" className="object-cover" />
+                <span
+                  className="relative block h-full w-full overflow-hidden"
+                  style={{ background: drinkBg(d) }}
+                >
+                  <Image src={d.can} alt="" aria-hidden="true" fill sizes="80px" className="object-contain p-1" />
                 </span>
               </button>
             );
@@ -428,6 +621,10 @@ function DrinksShowcase({
     </div>
   );
 }
+
+/* -------------------------------------------------------------------------- */
+/*  CARTE                                                                     */
+/* -------------------------------------------------------------------------- */
 
 const SHADOWS = [
   'shadow-[8px_8px_0_#1B0B2E] group-hover:shadow-[14px_14px_0_#1B0B2E]',
@@ -497,17 +694,40 @@ function SpiceLevel({ level }: { level: Spice }) {
 export default function MenuSelection() {
   const [activeId, setActiveId] = useState(CATEGORIES[0].id);
   const [drinkIndex, setDrinkIndex] = useState(0);
+  const [seed, setSeed] = useState(0);
+  // Saveur précédente pendant la transition (null = pas de transition)
+  const [from, setFrom] = useState<{ index: number; seed: number } | null>(null);
+
+  const sectionRef = useRef<HTMLElement>(null);
+  usePointerParallax(sectionRef);
 
   const active = CATEGORIES.find((c) => c.id === activeId) ?? CATEGORIES[0];
   const activeDrink = DRINKS[drinkIndex];
+  const fromDrink = from ? DRINKS[from.index] : null;
   const activeIndex = CATEGORIES.indexOf(active);
 
   const isDrinks = active.kind === 'drinks';
   const isEmpty = !isDrinks && active.dishes.length === 0;
 
-  const drinkBackground = isDrinks
-    ? `linear-gradient(135deg, ${activeDrink.color} 0%, ${activeDrink.accent} 55%, ${activeDrink.glow} 100%)`
-    : undefined;
+  const fruits = useMemo(() => buildFruits(activeDrink, seed), [activeDrink, seed]);
+  const prevFruits = useMemo(
+    () => (from ? buildFruits(DRINKS[from.index], from.seed) : null),
+    [from],
+  );
+
+  const selectDrink = (i: number) => {
+    if (i === drinkIndex) return;
+    setFrom({ index: drinkIndex, seed });
+    setDrinkIndex(i);
+    setSeed((s) => s + 1);
+  };
+
+  // Fin de la transition : on retire l'ancienne saveur
+  useEffect(() => {
+    if (!from) return;
+    const t = window.setTimeout(() => setFrom(null), 1300);
+    return () => window.clearTimeout(t);
+  }, [from]);
 
   return (
     <div style={rootStyle} className={`${body.className} bg-[var(--ink)]`}>
@@ -522,122 +742,93 @@ export default function MenuSelection() {
           to { opacity: 1; transform: none; }
         }
 
-        @keyframes drink-wipe {
-          from { clip-path: inset(100% 0 0 0); transform: scale(1.25); }
-          to { clip-path: inset(0); transform: none; }
+        /* Fond : la nouvelle couleur balaie l'écran de droite à gauche */
+        @keyframes drink-sweep {
+          from { clip-path: inset(0 0 0 100%); }
+          to { clip-path: inset(0 0 0 0); }
         }
 
-        @keyframes drink-ghost {
-          from { opacity: 0; transform: translateX(14%); }
-          to { opacity: 1; transform: none; }
+        @keyframes ghost-in {
+          from { transform: translateX(105%); }
+          to { transform: none; }
         }
 
-        @keyframes drink-float {
-          0%, 100% { transform: translateY(0) rotate(-8deg) scale(1); }
-          50% { transform: translateY(-22px) rotate(8deg) scale(1.08); }
+        @keyframes ghost-out {
+          from { transform: none; }
+          to { transform: translateX(-105%); }
         }
 
-        @keyframes drink-float-slow {
-          0%, 100% { transform: translateY(0) rotate(5deg); }
-          50% { transform: translateY(-15px) rotate(-8deg); }
+        /* Canette : elle pivote pour sortir, la nouvelle pivote pour entrer */
+        @keyframes can-out {
+          from { transform: none; opacity: 1; }
+          to { transform: translateX(-70%) rotateY(-80deg) scale(.85); opacity: 0; }
         }
 
-        @keyframes drink-glow {
-          from { opacity: 0; transform: scale(.92); }
-          to { opacity: .7; transform: scale(1); }
+        @keyframes can-in {
+          from { transform: translateX(70%) rotateY(80deg) scale(.85); opacity: 0; }
+          to { transform: none; opacity: 1; }
+        }
+
+        @keyframes fruit-in {
+          from { transform: translateX(75vw) rotate(50deg) scale(.5); opacity: 0; }
+          to { transform: none; opacity: 1; }
+        }
+
+        @keyframes fruit-out {
+          from { transform: none; opacity: 1; }
+          to { transform: translateX(-75vw) rotate(-50deg) scale(.6); opacity: 0; }
+        }
+
+        @keyframes fruit-float {
+          0%, 100% { transform: translateY(0) rotate(var(--r)); }
+          50% { transform: translateY(var(--fy)) rotate(calc(var(--r) + var(--dr))); }
         }
 
         @media (prefers-reduced-motion: no-preference) {
           .menu-pop { animation: menu-pop .5s cubic-bezier(.3,1.5,.5,1) both; }
           .menu-card { animation: menu-card .55s cubic-bezier(.2,.8,.2,1) both; }
-          .drink-wipe { animation: drink-wipe .7s cubic-bezier(.7,0,.2,1) both; }
-          .drink-ghost { animation: drink-ghost .6s cubic-bezier(.2,.8,.2,1) both; }
-          .drink-float { animation: drink-float 5s ease-in-out infinite; }
-          .drink-float-slow { animation: drink-float-slow 7s ease-in-out infinite; }
-          .drink-glow { animation: drink-glow 1s ease-out both; }
+          .drink-sweep { animation: drink-sweep .9s cubic-bezier(.76,0,.24,1) both; }
+          .ghost-in { animation: ghost-in .9s cubic-bezier(.76,0,.24,1) both; }
+          .ghost-out { animation: ghost-out .9s cubic-bezier(.76,0,.24,1) both; }
+          .can-out { animation: can-out .5s cubic-bezier(.5,0,.8,.4) both; }
+          .can-in { animation: can-in .75s cubic-bezier(.2,.8,.2,1) .4s both; }
+          .fruit-in { animation: fruit-in .9s cubic-bezier(.2,.9,.25,1) both; }
+          .fruit-out { animation: fruit-out .8s cubic-bezier(.6,0,.9,.4) both; }
+          .fruit-float { animation: fruit-float 6s ease-in-out infinite; }
         }
       `}</style>
 
       {/* Section principale */}
       <section
-        style={{
-          background: drinkBackground,
-          backgroundColor: isDrinks ? activeDrink.color : undefined,
-          transition: 'background 700ms ease',
-        }}
+        ref={sectionRef}
+        style={
+          {
+            '--mx': 0,
+            '--my': 0,
+            backgroundColor: isDrinks ? activeDrink.from : undefined,
+          } as CSSProperties
+        }
         className={`${isDrinks ? '' : active.bg} relative overflow-hidden px-5 py-28 text-[var(--ink)] transition-colors duration-700 sm:px-8 lg:px-12 lg:py-40 [clip-path:polygon(0_4vw,100%_0,100%_calc(100%_-_4vw),0_100%)]`}
       >
-        {/* Décorations immersives des boissons */}
+        {/* Décor immersif des boissons : fond + fruits arrière-plan */}
         {isDrinks && (
           <>
-            {/* Halos lumineux */}
-            <div
-              key={`glow-${activeDrink.id}`}
-              aria-hidden="true"
-              className="drink-glow pointer-events-none absolute inset-0"
-              style={{
-                background: `
-                  radial-gradient(circle at 15% 20%, ${activeDrink.glow} 0%, transparent 35%),
-                  radial-gradient(circle at 85% 70%, ${activeDrink.accent} 0%, transparent 38%)
-                `,
-              }}
-            />
+            <DrinkBackdrop drink={activeDrink} from={fromDrink} />
 
-            {/* Fruits et fleurs répartis sur toute la section */}
-            <div
-              key={`decor-${activeDrink.id}`}
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 overflow-hidden"
-            >
-              <span className="drink-float absolute left-[3%] top-[12%] text-5xl opacity-80 sm:text-7xl">
-                {activeDrink.ornament}
-              </span>
-
-              <span className="drink-float-slow absolute right-[5%] top-[20%] text-4xl opacity-70 sm:text-6xl">
-                {activeDrink.secondaryOrnament}
-              </span>
-
-              <span className="drink-float-slow absolute left-[12%] top-[48%] text-3xl opacity-70 sm:text-5xl">
-                {activeDrink.secondaryOrnament}
-              </span>
-
-              <span className="drink-float absolute right-[8%] top-[52%] text-5xl opacity-80 sm:text-7xl">
-                {activeDrink.ornament}
-              </span>
-
-              <span className="drink-float absolute bottom-[12%] left-[5%] text-4xl opacity-70 sm:text-6xl">
-                {activeDrink.secondaryOrnament}
-              </span>
-
-              <span className="drink-float-slow absolute bottom-[8%] right-[12%] text-4xl opacity-70 sm:text-6xl">
-                {activeDrink.ornament}
-              </span>
-
-              <span className="drink-float absolute left-[45%] top-[8%] text-3xl opacity-60 sm:text-5xl">
-                {activeDrink.secondaryOrnament}
-              </span>
-
-              <span className="drink-float-slow absolute bottom-[25%] left-[35%] text-3xl opacity-60 sm:text-4xl">
-                {activeDrink.ornament}
-              </span>
-
-              {/* Cercles décoratifs */}
-              <div className="absolute left-[25%] top-[25%] h-20 w-20 rounded-full border-4 border-white/30 bg-white/10 blur-[1px] sm:h-32 sm:w-32" />
-
-              <div className="absolute bottom-[20%] right-[25%] h-12 w-12 rounded-full border-4 border-white/40 bg-white/10 sm:h-20 sm:w-20" />
-
-              <div className="absolute right-[35%] top-[12%] h-8 w-8 rounded-full border-2 border-white/40 bg-white/20 sm:h-14 sm:w-14" />
-
-              <div className="absolute bottom-[10%] left-[55%] h-16 w-16 rounded-full border-4 border-white/20 bg-white/10" />
-            </div>
+            {prevFruits && (
+              <FruitLayer key={`back-out-${from?.seed}`} fruits={prevFruits.back} mode="out" className="z-[4]" />
+            )}
+            <FruitLayer key={`back-${activeDrink.id}-${seed}`} fruits={fruits.back} mode="in" className="z-[5]" />
           </>
         )}
 
         {/* Trame de points */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 [background-image:radial-gradient(rgba(255,255,255,0.3)_1.5px,transparent_1.5px)] [background-size:22px_22px]"
-        />
+        {!isDrinks && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 [background-image:radial-gradient(rgba(255,255,255,0.3)_1.5px,transparent_1.5px)] [background-size:22px_22px]"
+          />
+        )}
 
         <div className="relative z-10 mx-auto max-w-6xl">
           {/* Titre */}
@@ -671,7 +862,10 @@ export default function MenuSelection() {
                   key={category.id}
                   type="button"
                   aria-pressed={isActive}
-                  onClick={() => setActiveId(category.id)}
+                  onClick={() => {
+                    setActiveId(category.id);
+                    setFrom(null);
+                  }}
                   className={[
                     `${display.className} shrink-0 border-[3px] border-[var(--ink)] px-6 py-3 text-sm uppercase transition-all duration-150 motion-reduce:transition-none`,
                     'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[color:var(--ink)]',
@@ -712,7 +906,9 @@ export default function MenuSelection() {
             <div key={active.id} className="relative z-10 mt-16 pb-12 lg:pb-16">
               <DrinksShowcase
                 index={drinkIndex}
-                onSelect={setDrinkIndex}
+                drink={activeDrink}
+                from={fromDrink}
+                onSelect={selectDrink}
               />
             </div>
           ) : isEmpty ? (
@@ -798,6 +994,16 @@ export default function MenuSelection() {
             </p>
           </div>
         </div>
+
+        {/* Fruits de premier plan (devant le contenu, sans bloquer les clics) */}
+        {isDrinks && (
+          <>
+            {prevFruits && (
+              <FruitLayer key={`front-out-${from?.seed}`} fruits={prevFruits.front} mode="out" className="z-[19]" />
+            )}
+            <FruitLayer key={`front-${activeDrink.id}-${seed}`} fruits={fruits.front} mode="in" className="z-20" />
+          </>
+        )}
       </section>
     </div>
   );
