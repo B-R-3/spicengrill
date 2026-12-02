@@ -1,4 +1,6 @@
 
+"use client";
+
 import Link from "next/link";
 
 const navItems = [
@@ -18,8 +20,13 @@ export default function Header() {
         bg-transparent
       "
     >
-      <div className="mx-auto flex h-full max-w-[1500px] items-center justify-end px-6 sm:px-12">
+      <div className="
+        mx-auto flex h-full max-w-[1500px]
+        items-center justify-end
+        px-6 sm:px-12
+      ">
 
+        {/* NAVIGATION */}
         <nav className="flex items-center gap-3 sm:gap-5">
 
           {navItems.map((item) => (
@@ -27,37 +34,32 @@ export default function Header() {
               key={item.href}
               href={item.href}
               className="
-                group relative
-                flex items-center justify-center
+                group flex items-center justify-center
                 border border-white
-                bg-black/70
-                px-5 py-3 sm:px-7 sm:py-3.5
-
+                bg-white p-[1px]
                 [clip-path:polygon(8%_0,100%_0,92%_100%,0_100%)]
-
                 transition-all duration-300 ease-out
-
                 hover:-translate-y-1
-                hover:bg-white
-                hover:text-black
-                hover:shadow-[0_0_18px_rgba(255,255,255,0.25)]
+                hover:bg-yellow-400
+                hover:drop-shadow-[0_0_10px_rgba(250,204,21,0.7)]
               "
             >
-              <span className="
-                flex items-center gap-2
-                whitespace-nowrap
-                text-[10px] sm:text-xs
-                font-black uppercase
-                tracking-[2px]
-                text-white
-                transition-colors duration-300
-                group-hover:text-black
-              ">
+              <span
+                className="
+                  flex items-center gap-2
+                  bg-white
+                  px-4 py-3 sm:px-7
+                  text-[9px] sm:text-xs
+                  font-black uppercase tracking-[2px]
+                  text-black
+                  transition-colors duration-300
+                  group-hover:bg-yellow-400
+                "
+              >
                 <span className="
-                  text-[9px]
-                  font-black
-                  text-yellow-400
-                  transition-colors
+                  text-[9px] font-black
+                  text-yellow-600
+                  transition-colors duration-300
                   group-hover:text-black
                 ">
                   {item.number}

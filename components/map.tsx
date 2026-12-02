@@ -1,29 +1,37 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import type { CSSProperties } from 'react';
-import { Archivo_Black, DM_Sans, Mukta } from 'next/font/google';
+import { useEffect, useState } from "react";
+import type { CSSProperties } from "react";
+import { Archivo_Black, DM_Sans, Mukta } from "next/font/google";
 
 /* Même police d'affichage que le menu : remplace par Trasandina (localFont) si tu l'as. */
-const display = Archivo_Black({ subsets: ['latin'], weight: '400', display: 'swap' });
-const body = DM_Sans({ subsets: ['latin'], display: 'swap' });
-const devanagari = Mukta({ subsets: ['devanagari'], weight: ['800'], display: 'swap' });
+const display = Archivo_Black({
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+});
+const body = DM_Sans({ subsets: ["latin"], display: "swap" });
+const devanagari = Mukta({
+  subsets: ["devanagari"],
+  weight: ["800"],
+  display: "swap",
+});
 
 /* ------------------------------------------------------------------ */
 /* À REMPLACER par les vraies infos du restaurant                      */
 /* ------------------------------------------------------------------ */
 const RESTAURANT = {
-  name: 'Nom du restaurant',
-  address: '12 rue de l’Exemple, 75000 Ville',
-  phone: '01 23 45 67 89',
+  name: "Nom du restaurant",
+  address: "12 rue de l’Exemple, 75000 Ville",
+  phone: "01 23 45 67 89",
   hours: [
-    { days: 'Mar – Jeu', time: '12h – 14h30 et 19h – 22h30' },
-    { days: 'Ven – Dim', time: '12h – 14h30 et 19h – 23h30' },
+    { days: "Mar – Jeu", time: "12h – 14h30 et 19h – 22h30" },
+    { days: "Ven – Dim", time: "12h – 14h30 et 19h – 23h30" },
   ],
 };
 
 // Note globale affichée sur l'étiquette rose.
-const RATING = { score: '4,8', count: 312 };
+const RATING = { score: "4,8", count: 312 };
 
 type Review = {
   name: string;
@@ -34,12 +42,42 @@ type Review = {
 
 // Avis d'exemple : remplace-les par tes vrais avis (copie manuelle ou API Google Places).
 const REVIEWS: Review[] = [
-  { name: 'Camille D.', date: '2026-11-22', stars: 5, text: 'Le butter chicken est une dinguerie et le cheese naan part en dix secondes. On revient dès samedi.' },
-  { name: 'Karim B.', date: '2026-11-15', stars: 5, text: 'Déco urbaine, musique au top, et les chaats m’ont ramené direct à Mumbai. Enfin un indien qui ose.' },
-  { name: 'Sophie L.', date: '2026-11-08', stars: 4, text: 'Biryani parfumé au safran, service rapide malgré le monde. Petit bémol : on aurait voulu plus de piment !' },
-  { name: 'Julien M.', date: '2026-10-30', stars: 5, text: 'Le poulet tikka sort du tandoor avec ce petit goût fumé qu’on cherche partout. Portions généreuses.' },
-  { name: 'Inès R.', date: '2026-10-19', stars: 5, text: 'Une vraie carte végétarienne : palak paneer, dal makhani, tout est soigné. Mango lassi pour finir, parfait.' },
-  { name: 'Thomas P.', date: '2026-10-04', stars: 4, text: 'Super ambiance pour un dîner entre amis. Le Chicken 65 est addictif et les naans au beurre à partager.' },
+  {
+    name: "Camille D.",
+    date: "2026-11-22",
+    stars: 5,
+    text: "Le butter chicken est une dinguerie et le cheese naan part en dix secondes. On revient dès samedi.",
+  },
+  {
+    name: "Karim B.",
+    date: "2026-11-15",
+    stars: 5,
+    text: "Déco urbaine, musique au top, et les chaats m’ont ramené direct à Mumbai. Enfin un indien qui ose.",
+  },
+  {
+    name: "Sophie L.",
+    date: "2026-11-08",
+    stars: 4,
+    text: "Biryani parfumé au safran, service rapide malgré le monde. Petit bémol : on aurait voulu plus de piment !",
+  },
+  {
+    name: "Julien M.",
+    date: "2026-10-30",
+    stars: 5,
+    text: "Le poulet tikka sort du tandoor avec ce petit goût fumé qu’on cherche partout. Portions généreuses.",
+  },
+  {
+    name: "Inès R.",
+    date: "2026-10-19",
+    stars: 5,
+    text: "Une vraie carte végétarienne : palak paneer, dal makhani, tout est soigné. Mango lassi pour finir, parfait.",
+  },
+  {
+    name: "Thomas P.",
+    date: "2026-10-04",
+    stars: 4,
+    text: "Super ambiance pour un dîner entre amis. Le Chicken 65 est addictif et les naans au beurre à partager.",
+  },
 ];
 
 const PER_PAGE = 3;
@@ -51,27 +89,38 @@ const AUTOPLAY_MS = 8000;
  * on utilise l'embed officiel ; sans clé, l'embed public fonctionne aussi.
  */
 const MAPS_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY;
-const mapQuery = encodeURIComponent(`${RESTAURANT.name}, ${RESTAURANT.address}`);
+const mapQuery = encodeURIComponent(
+  `${RESTAURANT.name}, ${RESTAURANT.address}`,
+);
 const MAP_SRC = MAPS_KEY
   ? `https://www.google.com/maps/embed/v1/place?key=${MAPS_KEY}&q=${mapQuery}&zoom=16`
   : `https://www.google.com/maps?q=${mapQuery}&z=16&output=embed`;
 const DIRECTIONS_HREF = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(RESTAURANT.address)}`;
 
-const dateFormat = new Intl.DateTimeFormat('fr-FR', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'UTC',
+const dateFormat = new Intl.DateTimeFormat("fr-FR", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
 });
 
-const BUBBLE_BG = ['bg-white', 'bg-[#FFF4DC]', 'bg-[#BFFBEF]', 'bg-[#FFD6E6]'];
-const AVATAR_BG = ['bg-[#FF6FA8]', 'bg-[#19E3C8]', 'bg-[#FF8A1F]', 'bg-[#B197FC]'];
+const BUBBLE_BG = ["bg-white", "bg-[#FFF4DC]", "bg-[#BFFBEF]", "bg-[#FFD6E6]"];
+const AVATAR_BG = [
+  "bg-[#FF6FA8]",
+  "bg-[#19E3C8]",
+  "bg-[#FF8A1F]",
+  "bg-[#B197FC]",
+];
 /** Décalage et inclinaison de chaque bulle dans la pile (comme une conversation). */
-const BUBBLE_LAYOUT = ['mr-6 -rotate-1 sm:mr-14', 'ml-6 rotate-1 sm:ml-14', 'mr-3 -rotate-1 sm:mr-8'];
+const BUBBLE_LAYOUT = [
+  "mr-6 -rotate-1 sm:mr-14",
+  "ml-6 rotate-1 sm:ml-14",
+  "mr-3 -rotate-1 sm:mr-8",
+];
 
 const rootStyle = {
-  '--ink': '#1B0B2E',
-  '--cream': '#FFF4DC',
+  "--ink": "#1B0B2E",
+  "--cream": "#FFF4DC",
 } as CSSProperties;
 
 function Star({ filled }: { filled: boolean }) {
@@ -80,7 +129,7 @@ function Star({ filled }: { filled: boolean }) {
       viewBox="0 0 24 24"
       aria-hidden="true"
       className="h-4 w-4"
-      fill={filled ? '#FFD23F' : 'none'}
+      fill={filled ? "#FFD23F" : "none"}
       stroke="var(--ink)"
       strokeWidth="1.8"
       strokeLinejoin="miter"
@@ -101,7 +150,7 @@ export default function ReviewsMap() {
   // Défilement automatique : pausable, et coupé si l'utilisateur préfère moins d'animations.
   useEffect(() => {
     if (paused || PAGES < 2) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = setInterval(() => setPage((p) => (p + 1) % PAGES), AUTOPLAY_MS);
     return () => clearInterval(id);
   }, [paused, page]);
@@ -126,7 +175,13 @@ export default function ReviewsMap() {
         {/* Trame de points */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 [background-image:radial-gradient(rgba(27,11,46,0.16)_1.5px,transparent_1.5px)] [background-size:22px_22px]"
+          className="pointer-events-none absolute inset-0 z-0"
+          style={{
+            backgroundImage: "url('/fond.png')",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            backgroundRepeat: "no-repeat",
+          }}
         />
 
         <div className="relative mx-auto grid max-w-7xl gap-12 lg:h-full lg:grid-cols-[1.05fr_1fr] lg:gap-14">
@@ -146,13 +201,20 @@ export default function ReviewsMap() {
                 Ils en parlent
               </h2>
               <div className="rv-drop rotate-2 border-4 border-[var(--ink)] bg-[#FF6FA8] px-4 py-2 shadow-[6px_6px_0_var(--ink)]">
-                <p className={`${display.className} text-2xl leading-none`}>{RATING.score} / 5</p>
-                <p className="mt-1 text-xs font-bold">{RATING.count} avis Google</p>
+                <p className={`${display.className} text-2xl leading-none`}>
+                  {RATING.score} / 5
+                </p>
+                <p className="mt-1 text-xs font-bold">
+                  {RATING.count} avis Google
+                </p>
               </div>
             </div>
 
             {/* Bulles */}
-            <ul key={page} className="flex min-h-0 flex-1 flex-col justify-center gap-9 py-10">
+            <ul
+              key={page}
+              className="flex min-h-0 flex-1 flex-col justify-center gap-9 py-10"
+            >
               {visible.map((review, i) => {
                 const globalIndex = page * PER_PAGE + i;
                 const tailRight = i === 1;
@@ -160,12 +222,15 @@ export default function ReviewsMap() {
                   <li
                     key={review.name + review.date}
                     className={[
-                      'transition-transform duration-300 hover:-translate-y-1 hover:rotate-0 motion-reduce:transition-none',
+                      "transition-transform duration-300 hover:-translate-y-1 hover:rotate-0 motion-reduce:transition-none",
                       BUBBLE_LAYOUT[i % BUBBLE_LAYOUT.length],
-                      i === 2 ? '[@media(max-height:720px)]:hidden' : '',
-                    ].join(' ')}
+                      i === 2 ? "[@media(max-height:720px)]:hidden" : "",
+                    ].join(" ")}
                   >
-                    <div className="rv-pop" style={{ animationDelay: `${i * 130}ms` }}>
+                    <div
+                      className="rv-pop"
+                      style={{ animationDelay: `${i * 130}ms` }}
+                    >
                       <figure
                         className={`relative border-[3px] border-[var(--ink)] p-4 shadow-[6px_6px_0_var(--ink)] ${BUBBLE_BG[globalIndex % BUBBLE_BG.length]}`}
                       >
@@ -174,8 +239,8 @@ export default function ReviewsMap() {
                           aria-hidden="true"
                           className={`absolute -bottom-5 h-5 w-7 bg-[var(--ink)] ${
                             tailRight
-                              ? 'right-8 [clip-path:polygon(0_0,100%_0,100%_100%)]'
-                              : 'left-8 [clip-path:polygon(0_0,100%_0,0_100%)]'
+                              ? "right-8 [clip-path:polygon(0_0,100%_0,100%_100%)]"
+                              : "left-8 [clip-path:polygon(0_0,100%_0,0_100%)]"
                           }`}
                         />
 
@@ -192,8 +257,15 @@ export default function ReviewsMap() {
                               {review.name.charAt(0)}
                             </span>
                             <div className="leading-tight">
-                              <p className={`${display.className} text-sm uppercase`}>{review.name}</p>
-                              <time dateTime={review.date} className="text-xs font-semibold">
+                              <p
+                                className={`${display.className} text-sm uppercase`}
+                              >
+                                {review.name}
+                              </p>
+                              <time
+                                dateTime={review.date}
+                                className="text-xs font-semibold"
+                              >
                                 {dateFormat.format(new Date(review.date))}
                               </time>
                             </div>
@@ -226,8 +298,8 @@ export default function ReviewsMap() {
                   onClick={() => setPage(p)}
                   className={`${display.className} h-10 w-10 border-[3px] border-[var(--ink)] text-sm transition-all duration-150 motion-reduce:transition-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[color:var(--ink)] ${
                     p === page
-                      ? 'translate-x-[4px] translate-y-[4px] bg-[var(--ink)] text-white shadow-none'
-                      : 'bg-white shadow-[4px_4px_0_var(--ink)] hover:-translate-y-0.5'
+                      ? "translate-x-[4px] translate-y-[4px] bg-[var(--ink)] text-white shadow-none"
+                      : "bg-white shadow-[4px_4px_0_var(--ink)] hover:-translate-y-0.5"
                   }`}
                 >
                   {p + 1}
@@ -236,12 +308,24 @@ export default function ReviewsMap() {
               <button
                 type="button"
                 aria-pressed={userPaused}
-                aria-label={userPaused ? 'Relancer le défilement des avis' : 'Mettre en pause le défilement des avis'}
+                aria-label={
+                  userPaused
+                    ? "Relancer le défilement des avis"
+                    : "Mettre en pause le défilement des avis"
+                }
                 onClick={() => setUserPaused((v) => !v)}
                 className="flex h-10 w-10 items-center justify-center border-[3px] border-[var(--ink)] bg-white shadow-[4px_4px_0_var(--ink)] transition-all duration-150 hover:-translate-y-0.5 motion-reduce:transition-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[color:var(--ink)]"
               >
-                <svg viewBox="0 0 12 12" aria-hidden="true" className="h-4 w-4 fill-[var(--ink)]">
-                  {userPaused ? <path d="M2 1l9 5-9 5z" /> : <path d="M2 1h3v10H2zM7 1h3v10H7z" />}
+                <svg
+                  viewBox="0 0 12 12"
+                  aria-hidden="true"
+                  className="h-4 w-4 fill-[var(--ink)]"
+                >
+                  {userPaused ? (
+                    <path d="M2 1l9 5-9 5z" />
+                  ) : (
+                    <path d="M2 1h3v10H2zM7 1h3v10H7z" />
+                  )}
                 </svg>
               </button>
             </div>
@@ -257,14 +341,14 @@ export default function ReviewsMap() {
                 referrerPolicy="no-referrer-when-downgrade"
                 allowFullScreen
                 className={`absolute inset-0 h-full w-full border-0 transition-[filter] duration-500 ${
-                  styledMap ? '[filter:grayscale(1)_contrast(1.1)]' : ''
+                  styledMap ? "[filter:grayscale(1)_contrast(1.1)]" : ""
                 }`}
               />
               {/* Teinte turquoise multipliée sur la carte en niveaux de gris */}
               <div
                 aria-hidden="true"
                 className={`pointer-events-none absolute inset-0  mix-blend-multiply transition-opacity duration-500 ${
-                  styledMap ? 'opacity-100' : 'opacity-0'
+                  styledMap ? "opacity-100" : "opacity-0"
                 }`}
               />
 
@@ -275,13 +359,15 @@ export default function ReviewsMap() {
                 onClick={() => setStyledMap((v) => !v)}
                 className={`${display.className} absolute right-4 top-4 rotate-2 border-[3px] border-[var(--ink)] bg-[#FFD23F] px-3 py-2 text-xs uppercase shadow-[4px_4px_0_var(--ink)] transition-all duration-150 hover:-translate-y-0.5 hover:rotate-0 motion-reduce:transition-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[color:var(--ink)]`}
               >
-                {styledMap ? 'Couleurs d’origine' : 'Noir et blanc'}
+                {styledMap ? "Couleurs d’origine" : "Noir et blanc"}
               </button>
 
               {/* Fiche pratique */}
               <div className="rv-drop absolute bottom-4 left-4 right-4 -rotate-1 border-[3px] border-[var(--ink)] bg-white p-4 shadow-[6px_6px_0_var(--ink)] sm:right-auto sm:max-w-xs">
                 <div className="flex items-start justify-between gap-3">
-                  <p className={`${display.className} text-lg uppercase leading-tight`}>
+                  <p
+                    className={`${display.className} text-lg uppercase leading-tight`}
+                  >
                     {RESTAURANT.name}
                   </p>
                   <span
@@ -291,7 +377,9 @@ export default function ReviewsMap() {
                     स्वागत
                   </span>
                 </div>
-                <address className="mt-2 text-sm font-semibold not-italic">{RESTAURANT.address}</address>
+                <address className="mt-2 text-sm font-semibold not-italic">
+                  {RESTAURANT.address}
+                </address>
                 <dl className="mt-2 space-y-1 text-sm">
                   {RESTAURANT.hours.map((h) => (
                     <div key={h.days} className="flex flex-wrap gap-x-2">
@@ -310,7 +398,7 @@ export default function ReviewsMap() {
                     Itinéraire
                   </a>
                   <a
-                    href={`tel:${RESTAURANT.phone.replace(/\s/g, '')}`}
+                    href={`tel:${RESTAURANT.phone.replace(/\s/g, "")}`}
                     className={`${display.className} border-[3px] border-[var(--ink)] bg-white px-4 py-2 text-xs uppercase shadow-[4px_4px_0_var(--ink)] transition-all duration-150 hover:-translate-y-0.5 active:translate-x-[4px] active:translate-y-[4px] active:shadow-none motion-reduce:transition-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[color:var(--ink)]`}
                   >
                     Appeler

@@ -5,16 +5,18 @@ import ZoomParallax from "@/components/parallax-zoom";
 import MenuSelection from "@/components/menu";
 import ImageCarousel from "@/components/imageCarousel";
 import ReviewsMap from "@/components/map";
+import Footer from "@/components/footer";
 
 export default function Home() {
   return (
     <main className="w-full overflow-clip">
+
       <Header />
 
-      {/* HERO : Ciel, montagnes, titre et plats */}
+      {/* HERO */}
       <ParallaxHero />
 
-      {/* SECTION 333 */}
+      {/* CONTENU */}
       <section className="relative z-10 w-full">
 
         <ZoomParallax />
@@ -23,13 +25,12 @@ export default function Home() {
 
         <ImageCarousel />
 
-        <ReviewsMap/>
+        <ReviewsMap />
 
-        <section className="h-screen">
-          footer
-        </section>
+        <Footer/>
 
       </section>
+
     </main>
   );
 }

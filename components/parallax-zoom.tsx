@@ -120,18 +120,13 @@ export default function ZoomParallax({
           L'image occupe 200% de la hauteur du conteneur et est ancrée en bas :
           le conteneur (overflow hidden) n'en montre donc que la moitié basse. */}
         <img
-          src="/222.png"
+          src="/fond.png"
           alt=""
           aria-hidden="true"
           style={{
             position: "absolute",
             left: 0,
             width: "100%",
-            height: "200%",
-            [BACKGROUND_HALF]: 0,
-            objectFit: "cover",
-            objectPosition: `center ${BACKGROUND_HALF}`,
-            zIndex: 0,
             pointerEvents: "none",
           }}
         />
