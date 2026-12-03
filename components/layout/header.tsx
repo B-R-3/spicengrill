@@ -5,7 +5,7 @@ import Link from "next/link";
 import SpiceButton from "@/components/ui/SpiceButton";
 
 const navItems = [
-  { href: "/", label: "Accueil"},
+  { href: "/", label: "Concept"},
   { href: "/menu", label: "Menu"},
   { href: "/contact", label: "Contact"},
 ];

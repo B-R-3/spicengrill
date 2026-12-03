@@ -1,112 +1,82 @@
 "use client";
 
-import { useRef, useState, type CSSProperties } from "react";
-import Image from "next/image";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import SpiceButton from "@/components/ui/SpiceButton";
 
 /* -------------------------------------------------------------------------- */
-/* DONNÉES                                                                    */
+/* RÉGLAGES                                                                   */
 /* -------------------------------------------------------------------------- */
 
-type Media =
-  | { type: "image"; src: string }
-  | { type: "video"; src: string; poster?: string };
+/**
+ * true  : les vidéos se lancent toutes seules (lecteur TikTok, muet, en boucle)
+ * false : aperçu seulement, la vidéo s'ouvre sur TikTok au clic (plus léger)
+ */
+const LIVE_PLAYER = true;
+
+const TIKTOK_USER = "spicengrill95";
+
+/* -------------------------------------------------------------------------- */
+/* DONNÉES : pour ajouter une vidéo, ajoutez une ligne (ID du lien TikTok)    */
+/* -------------------------------------------------------------------------- */
 
 type Reel = {
-  id: string;
+  id: string; // le numéro à la fin du lien TikTok
   title: string;
-  media: Media;
 };
 
-const img = (src: string): Media => ({
-  type: "image",
-  src,
-});
-
 const REELS: Reel[] = [
-  {
-    id: "tandoori",
-    title: "Le poulet tandoori",
-    media: img("/2.jpg"),
-  },
-  {
-    id: "naan",
-    title: "Les naans au beurre",
-    media: img("/naanza.jpg"),
-  },
-  {
-    id: "butter",
-    title: "Le butter chicken",
-    media: img("/Madras.jpg"),
-  },
-  {
-    id: "samoussas",
-    title: "Les samoussas",
-    media: img("/Bowl.jpg"),
-  },
-  {
-    id: "biryani",
-    title: "Le biryani du jour",
-    media: img("/chiken.jpg"),
-  },
-  {
-    id: "chutneys",
-    title: "Les chutneys maison",
-    media: img("/Yellow.jpg"),
-  },
-  {
-    id: "street",
-    title: "Les street snacks",
-    media: img("/Naan.jpg"),
-  },
-  {
-    id: "chai",
-    title: "L'univers SPICE",
-    media: img("/tony.png"),
-  },
+  { id: "7617795878811667734", title: "Vidéo 1" },
+  { id: "7690988573088091425", title: "Vidéo 2" },
+  { id: "7408125202061708577", title: "Vidéo 3" },
+  { id: "7486113540294577430", title: "Vidéo 4" },
+  { id: "7215997418603547910", title: "Vidéo 5" },
 ];
 
+// Avec peu de vidéos, il faut plus de copies pour que la boucle n'ait jamais de vide.
+const COPIES = REELS.length < 8 ? 4 : 2;
+
+const tiktokUrl = (id: string) =>
+  `https://www.tiktok.com/@${TIKTOK_USER}/video/${id}`;
+
+const playerUrl = (id: string) =>
+  `https://www.tiktok.com/player/v1/${id}?` +
+  new URLSearchParams({
+    autoplay: "1",
+    loop: "1",
+    muted: "1",
+    controls: "0",
+    progress_bar: "0",
+    play_button: "0",
+    volume_control: "0",
+    fullscreen_button: "0",
+    timestamp: "0",
+    music_info: "0",
+    description: "0",
+    rel: "0",
+    native_context_menu: "0",
+    closed_caption: "0",
+  }).toString();
+
 /* -------------------------------------------------------------------------- */
-/* BOUTON SIGNATURE SPICE                                                     */
+/* HOOK : true quand l'élément est visible à l'écran                          */
 /* -------------------------------------------------------------------------- */
 
-function SpiceButton({
-  children,
-  onClick,
-  className = "",
-}: {
-  children: React.ReactNode;
-  onClick?: () => void;
-  className?: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`
-        group relative inline-flex
-        bg-[#FBD200] p-[2px]
-        [clip-path:polygon(7%_0,100%_0,91%_100%,0_100%)]
-        drop-shadow-[0_0_7px_rgba(251,210,0,0.35)]
-        transition-all duration-300
-        hover:drop-shadow-[0_0_14px_rgba(251,210,0,0.75)]
-        ${className}
-      `}
-    >
-      <span
-        className="
-          relative flex items-center justify-center gap-3
-          bg-black px-5 py-3
-          text-[10px] font-black uppercase tracking-[2px]
-          text-white
-          transition-all duration-300
-          group-hover:bg-[#FBD200]
-          group-hover:text-black
-        "
-      >
-        {children}
-      </span>
-    </button>
-  );
+function useInView<T extends Element>() {
+  const ref = useRef<T>(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.2 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  return [ref, inView] as const;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -122,23 +92,18 @@ function ReelCard({
   index: number;
   decorative?: boolean;
 }) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [soundOn, setSoundOn] = useState(false);
+  const [cardRef, inView] = useInView<HTMLElement>();
+  const [thumbFailed, setThumbFailed] = useState(false);
+  const [playerReady, setPlayerReady] = useState(false);
 
   const tilt = index % 2 === 0 ? -1.5 : 1.5;
-  const isVideo = reel.media.type === "video";
 
-  const toggleSound = () => {
-    const video = videoRef.current;
-
-    if (!video) return;
-
-    video.muted = !video.muted;
-    setSoundOn(!video.muted);
-  };
+  // Le lecteur n'existe dans le DOM que quand la carte est visible
+  const shouldLoadPlayer = LIVE_PLAYER && inView;
 
   return (
     <article
+      ref={cardRef}
       className="
         reel-card relative
         aspect-[9/16] w-[220px]
@@ -154,83 +119,57 @@ function ReelCard({
         } as CSSProperties
       }
     >
-      {/* IMAGE */}
-      {reel.media.type === "image" ? (
-        <Image
-          src={reel.media.src}
+      {/* APERÇU : toujours présent, léger */}
+      {!thumbFailed && (
+        <img
+          src={`/api/tiktok-thumb?id=${reel.id}`}
           alt={decorative ? "" : reel.title}
-          fill
-          sizes="260px"
-          className="object-cover transition-transform duration-700 hover:scale-105"
-        />
-      ) : (
-        <video
-          ref={videoRef}
-          src={reel.media.src}
-          poster={reel.media.poster}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
+          loading="lazy"
+          decoding="async"
+          onError={() => setThumbFailed(true)}
           className="absolute inset-0 h-full w-full object-cover"
         />
       )}
 
-      {/* VOILE SOMBRE */}
-      <div
-        className="
-        absolute inset-0
-        bg-gradient-to-t
-        from-black via-black/25 to-transparent
-      "
-      />
+      {/* LECTEUR TIKTOK : monté seulement quand visible, apparaît en fondu */}
+      {shouldLoadPlayer && (
+        <iframe
+          src={playerUrl(reel.id)}
+          title={decorative ? "" : reel.title}
+          allow="autoplay; encrypted-media"
+          referrerPolicy="strict-origin-when-cross-origin"
+          tabIndex={-1}
+          onLoad={() => setPlayerReady(true)}
+          className={`pointer-events-none absolute inset-0 h-full w-full border-0 transition-opacity duration-500 ${
+            playerReady ? "opacity-100" : "opacity-0"
+          }`}
+        />
+      )}
 
-      {/* PETIT INDICATEUR SPICE */}
-      <div
-        className="
-        absolute right-3 top-3
-        border border-[#FBD200]
-        bg-black/80 px-2 py-1
-        text-[9px] font-black tracking-[2px]
-        text-[#FBD200]
-      "
-      >
-        SPICE
-      </div>
+      {/* VOILE SOMBRE */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-black/25 to-transparent" />
 
       {/* TEXTE */}
-      <div className="absolute inset-x-0 bottom-0 p-4">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 p-4">
         <div className="mb-2 h-[2px] w-10 bg-[#FBD200]" />
-
-        <h3
-          className="
-          text-lg font-black uppercase
-          leading-tight tracking-tight
-          text-white
-        "
-        >
+        <h3 className="text-lg font-black uppercase leading-tight tracking-tight text-white">
           {reel.title}
         </h3>
-
-        {isVideo ? (
-          <SpiceButton onClick={toggleSound} className="mt-3">
-            <span aria-hidden="true">{soundOn ? "Ⅱ" : "▶"}</span>
-            {soundOn ? "Couper le son" : "Avec le son"}
-          </SpiceButton>
-        ) : (
-          <p
-            className="
-            mt-3 flex items-center gap-2
-            text-[10px] font-bold uppercase
-            tracking-[1px] text-[#FBD200]
-          "
-          >
-            <span>▶</span>
-            Découvrez SPICE
-          </p>
-        )}
+        <p className="mt-3 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[1px] text-[#FBD200]">
+          <span>▶</span>
+          Voir sur TikTok ↗
+        </p>
       </div>
+
+      {/* LIEN : toute la carte est cliquable (au-dessus du lecteur) */}
+      <a
+        href={tiktokUrl(reel.id)}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${reel.title} : voir sur TikTok`}
+        tabIndex={decorative ? -1 : 0}
+        className="absolute inset-0 z-20"
+      />
     </article>
   );
 }
@@ -375,97 +314,45 @@ export default function ImageCarousel() {
           motion-reduce:overflow-x-auto
         "
         >
-          <ul className="carousel-track flex w-max">
-            {REELS.map((reel, i) => (
-              <li key={reel.id} className="pr-10">
-                <ReelCard reel={reel} index={i} />
-              </li>
-            ))}
-
-            {REELS.map((reel, i) => (
-              <li key={`${reel.id}-copy`} className="pr-10" aria-hidden="true">
-                <ReelCard reel={reel} index={i} decorative />
-              </li>
-            ))}
+          <ul
+            className="carousel-track flex w-max"
+            style={{ "--shift": `-${100 / COPIES}%` } as CSSProperties}
+          >
+            {Array.from({ length: COPIES }).flatMap((_, copy) =>
+              REELS.map((reel, i) => (
+                <li
+                  key={`${reel.id}-${copy}`}
+                  className="pr-10"
+                  aria-hidden={copy > 0 ? true : undefined}
+                >
+                  <ReelCard reel={reel} index={i} decorative={copy > 0} />
+                </li>
+              )),
+            )}
           </ul>
         </div>
 
-        {/* BOUTON RÉSEAUX SOCIAUX */}
-        <div
-          className="
-          flex flex-col items-center
-          gap-5 px-5
-        "
-        >
-          <p
-            className="
-            text-center text-xs
-            font-bold uppercase
-            tracking-[3px] text-white/60
-          "
-          >
+
+        {/* BOUTONS RÉSEAUX SOCIAUX */}
+        <div className="flex flex-col items-center gap-5 px-5">
+          <p className="text-center text-xs font-bold uppercase tracking-[3px] text-white/60">
             Retrouvez SPICE au quotidien
           </p>
 
-          <div className="flex flex-wrap justify-center gap-4">
-            <a
-              href="https://www.instagram.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="
-                group relative inline-flex
-                bg-[#FBD200] p-[2px]
-                [clip-path:polygon(7%_0,100%_0,91%_100%,0_100%)]
-                drop-shadow-[0_0_8px_rgba(251,210,0,0.3)]
-                transition-all duration-300
-                hover:drop-shadow-[0_0_16px_rgba(251,210,0,0.7)]
-              "
+          <div className="flex flex-row items-center justify-center gap-3">
+            <SpiceButton
+              variant="light"
+              className="min-h-[42px] min-w-0 gap-2 px-5 py-2 !text-[10px] tracking-[2px] sm:!text-xs"
             >
-              <span
-                className="
-                flex items-center gap-3
-                bg-black px-7 py-4
-                text-xs font-black uppercase
-                tracking-[2px] text-white
-                transition-colors duration-300
-                group-hover:bg-[#FBD200]
-                group-hover:text-black
-              "
-              >
-                Instagram
-                <span className="text-[#FBD200] group-hover:text-black">↗</span>
-              </span>
-            </a>
+              TikTok
+            </SpiceButton>
 
-            <a
-              href="https://www.tiktok.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="
-                group relative inline-flex
-                border border-white
-                bg-white p-[2px]
-                [clip-path:polygon(7%_0,100%_0,91%_100%,0_100%)]
-                transition-all duration-300
-                hover:border-[#FBD200]
-                hover:drop-shadow-[0_0_12px_rgba(251,210,0,0.6)]
-              "
+            <SpiceButton
+              variant="light"
+              className="min-h-[42px] min-w-0 gap-2 px-5 py-2 !text-[10px] tracking-[2px] sm:!text-xs"
             >
-              <span
-                className="
-                flex items-center gap-3
-                bg-black px-7 py-4
-                text-xs font-black uppercase
-                tracking-[2px] text-white
-                transition-colors duration-300
-                group-hover:bg-[#FBD200]
-                group-hover:text-black
-              "
-              >
-                TikTok
-                <span className="text-[#FBD200] group-hover:text-black">↗</span>
-              </span>
-            </a>
+              Instagram
+            </SpiceButton>
           </div>
         </div>
       </div>
@@ -473,12 +360,8 @@ export default function ImageCarousel() {
       {/* ANIMATION */}
       <style>{`
         @keyframes carousel-scroll {
-          from {
-            transform: translateX(0);
-          }
-          to {
-            transform: translateX(-50%);
-          }
+          from { transform: translateX(0); }
+          to   { transform: translateX(var(--shift)); }
         }
 
         .carousel-track {

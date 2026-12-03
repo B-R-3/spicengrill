@@ -125,8 +125,6 @@ export const SAUCES: Sauce[] = [
 
 
 
-const photo = (seed: string) => `https://picsum.photos/seed/${seed}/800/1200`;
-
 const CATEGORIES: Category[] = [
   {
     id: 'chaat',
@@ -135,10 +133,10 @@ const CATEGORIES: Category[] = [
     bg: 'bg-[#FF8A1F]',
     intro: 'La street food de Mumbai : croquant, acidulé, piquant, à partager.',
     dishes: [
-      { name: 'Samosa chaat', description: 'Samosa écrasé, pois chiches, yaourt, chutneys.', image: photo('chaat-1'), veg: true, spice: 1 },
-      { name: 'Pani puri', description: 'Billes croustillantes, eau pimentée à la menthe.', image: photo('chaat-2'), veg: true, spice: 2 },
-      { name: 'Vada pav', description: 'Galette de pomme de terre épicée, pain moelleux, chutney à l’ail.', image: photo('chaat-3'), veg: true, spice: 2 },
-      { name: 'Chicken 65', description: 'Poulet frit, feuilles de curry, piment.', image: photo('chaat-4'), veg: false, spice: 3 },
+      { name: 'Samosa chaat', description: 'Samosa écrasé, pois chiches, yaourt, chutneys.', image: '/food/Samosas Poulet.JPG', veg: true, spice: 1 },
+      { name: 'Pani puri', description: 'Billes croustillantes, eau pimentée à la menthe.', image: '/food/026A4822.JPG', veg: true, spice: 2 },
+      { name: 'Vada pav', description: 'Galette de pomme de terre épicée, pain moelleux, chutney à l’ail.', image: '/food/026A4799.JPG', veg: true, spice: 2 },
+      { name: 'Chicken 65', description: 'Poulet frit, feuilles de curry, piment.', image: '/food/026A5292.JPG', veg: false, spice: 3 },
     ],
   },
   {
@@ -148,10 +146,10 @@ const CATEGORIES: Category[] = [
     bg: 'bg-[#FF5A5F]',
     intro: 'Marinés au yaourt et aux épices, saisis à très haute température.',
     dishes: [
-      { name: 'Poulet tikka', description: 'Poulet mariné, cuit au tandoor, citron.', image: photo('tandoor-1'), veg: false, spice: 2 },
-      { name: 'Seekh kebab', description: 'Agneau haché, coriandre, gingembre.', image: photo('tandoor-2'), veg: false, spice: 2 },
-      { name: 'Paneer tikka', description: 'Fromage frais mariné, poivrons, oignons rouges.', image: photo('tandoor-3'), veg: true, spice: 1 },
-      { name: 'Gambas tandoori', description: 'Gambas marinées au citron et au piment.', image: photo('tandoor-4'), veg: false, spice: 2 },
+      { name: 'Poulet tikka', description: 'Poulet mariné, cuit au tandoor, citron.', image: '/food/026A5297.JPG', veg: false, spice: 2 },
+      { name: 'Seekh kebab', description: 'Agneau haché, coriandre, gingembre.', image: '/food/026A5302.JPG', veg: false, spice: 2 },
+      { name: 'Paneer tikka', description: 'Fromage frais mariné, poivrons, oignons rouges.', image: '/food/026A5304.JPG', veg: true, spice: 1 },
+      { name: 'Gambas tandoori', description: 'Gambas marinées au citron et au piment.', image: '/food/026A5292.JPG', veg: false, spice: 2 },
     ],
   },
   {
@@ -161,10 +159,10 @@ const CATEGORIES: Category[] = [
     bg: 'bg-[#FF6FA8]',
     intro: 'Des sauces mijotées longuement, faites pour être saucées au naan.',
     dishes: [
-      { name: 'Butter chicken', description: 'Poulet tandoori, sauce tomate beurrée, crème.', image: photo('curry-1'), veg: false, spice: 1 },
-      { name: 'Rogan josh', description: 'Agneau mijoté, épices douces du Cachemire.', image: photo('curry-2'), veg: false, spice: 2 },
-      { name: 'Palak paneer', description: 'Épinards, paneer, ail, crème légère.', image: photo('curry-3'), veg: true, spice: 1 },
-      { name: 'Dal makhani', description: 'Lentilles noires mijotées, beurre, crème.', image: photo('curry-4'), veg: true, spice: 1 },
+      { name: 'Butter chicken', description: 'Poulet tandoori, sauce tomate beurrée, crème.', image: '/food/Butter chicken.JPG', veg: false, spice: 1 },
+      { name: 'Rogan josh', description: 'Agneau mijoté, épices douces du Cachemire.', image: '/food/Keema matter.JPG', veg: false, spice: 2 },
+      { name: 'Palak paneer', description: 'Épinards, paneer, ail, crème légère.', image: '/food/Palak Paneer.JPG', veg: true, spice: 1 },
+      { name: 'Dal makhani', description: 'Lentilles noires mijotées, beurre, crème.', image: '/food/Creamy gold.JPG', veg: true, spice: 1 },
     ],
   },
   {
@@ -174,10 +172,10 @@ const CATEGORIES: Category[] = [
     bg: 'bg-[#B197FC]',
     intro: 'Riz basmati cuit à l’étouffée avec la viande ou les légumes, parfumé au safran.',
     dishes: [
-      { name: 'Biryani poulet', description: 'Basmati, poulet, safran, oignons dorés.', image: photo('biryani-1'), veg: false, spice: 2 },
-      { name: 'Biryani agneau', description: 'Basmati, agneau, menthe, épices entières.', image: photo('biryani-2'), veg: false, spice: 2 },
-      { name: 'Biryani légumes', description: 'Légumes de saison, safran, raïta.', image: photo('biryani-3'), veg: true, spice: 1 },
-      { name: 'Riz au cumin', description: 'Basmati, graines de cumin, ghee.', image: photo('biryani-4'), veg: true, spice: 0 },
+      { name: 'Biryani poulet', description: 'Basmati, poulet, safran, oignons dorés.', image: '/food/Biryani.JPG', veg: false, spice: 2 },
+      { name: 'Biryani agneau', description: 'Basmati, agneau, menthe, épices entières.', image: '/food/026A4868.JPG', veg: false, spice: 2 },
+      { name: 'Biryani légumes', description: 'Légumes de saison, safran, raïta.', image: '/food/Mix legumes.JPG', veg: true, spice: 1 },
+      { name: 'Riz au cumin', description: 'Basmati, graines de cumin, ghee.', image: '/food/Bowl Lemon.JPG', veg: true, spice: 0 },
     ],
   },
   {
@@ -187,10 +185,10 @@ const CATEGORIES: Category[] = [
     bg: 'bg-[#6FA8FF]',
     intro: 'Étalés et collés à la paroi du tandoor, servis tout chauds.',
     dishes: [
-      { name: 'Naan beurre', description: 'Pâte levée, ghee, cuit au tandoor.', image: photo('naan-1'), veg: true, spice: 0 },
-      { name: 'Cheese naan', description: 'Farci au fromage fondant.', image: photo('naan-2'), veg: true, spice: 0 },
-      { name: 'Garlic naan', description: 'Ail, coriandre fraîche.', image: photo('naan-3'), veg: true, spice: 0 },
-      { name: 'Kulcha oignon', description: 'Pain farci aux oignons et aux épices.', image: photo('naan-4'), veg: true, spice: 1 },
+      { name: 'Naan beurre', description: 'Pâte levée, ghee, cuit au tandoor.', image: '/food/026A4888.JPG', veg: true, spice: 0 },
+      { name: 'Cheese naan', description: 'Farci au fromage fondant.', image: '/food/026A4898.JPG', veg: true, spice: 0 },
+      { name: 'Garlic naan', description: 'Ail, coriandre fraîche.', image: '/food/026A4891.JPG', veg: true, spice: 0 },
+      { name: 'Kulcha oignon', description: 'Pain farci aux oignons et aux épices.', image: '/food/026A4892.JPG', veg: true, spice: 1 },
     ],
   },
   {
@@ -200,10 +198,10 @@ const CATEGORIES: Category[] = [
     bg: 'bg-[#FFA8C5]',
     intro: 'Pour finir en douceur : rose, safran, cardamome.',
     dishes: [
-      { name: 'Gulab jamun', description: 'Boulettes de lait, sirop à la rose et à la cardamome.', image: photo('mithai-1'), veg: true, spice: 0 },
-      { name: 'Kulfi', description: 'Glace dense à la pistache et à la cardamome.', image: photo('mithai-2'), veg: true, spice: 0 },
-      { name: 'Rasmalai', description: 'Fromage frais poché dans un lait safrané.', image: photo('mithai-3'), veg: true, spice: 0 },
-      { name: 'Mango lassi', description: 'Yaourt battu, mangue, pointe de cardamome.', image: photo('mithai-4'), veg: true, spice: 0 },
+      { name: 'Gulab jamun', description: 'Boulettes de lait, sirop à la rose et à la cardamome.', image: '/food/Tiramisu caramel.JPG', veg: true, spice: 0 },
+      { name: 'Kulfi', description: 'Glace dense à la pistache et à la cardamome.', image: '/food/Tiramisu pistache.JPG', veg: true, spice: 0 },
+      { name: 'Rasmalai', description: 'Fromage frais poché dans un lait safrané.', image: '/food/Tiramisu Daim Speculoos.JPG', veg: true, spice: 0 },
+      { name: 'Mango lassi', description: 'Yaourt battu, mangue, pointe de cardamome.', image: '/food/Tiramisu nutella.JPG', veg: true, spice: 0 },
     ],
   },
   {
@@ -1435,27 +1433,20 @@ export default function MenuSelection() {
             className={`-mx-5 flex justify-start gap-4 overflow-x-auto px-5 pb-4 pr-6 pt-1 sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 mt-6`}
           >
             {CATEGORIES.map((category) => {
-              const isActive = category.id === activeId;
-
               return (
-                <button
+                <SpiceButton
                   key={category.id}
                   type="button"
-                  aria-pressed={isActive}
+                  variant="light"
+                
                   onClick={() => {
                     setActiveId(category.id);
                     setFrom(null);
                   }}
-                  className={[
-                    `${display.className} shrink-0 border-[3px] border-[var(--ink)] px-6 py-3 text-sm uppercase transition-all duration-150 motion-reduce:transition-none`,
-                    'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[color:var(--ink)]',
-                    isActive
-                      ? 'translate-x-[5px] translate-y-[5px] bg-[#FFD23F] text-[var(--ink)] shadow-none'
-                      : 'bg-[var(--ink)] text-[var(--cream)] shadow-[5px_5px_0_#FFD23F] hover:-translate-y-1 hover:-rotate-1 hover:bg-[#FFD23F] hover:text-[var(--ink)] hover:shadow-[5px_9px_0_var(--ink)]',
-                  ].join(' ')}
+                  className={`${display.className} shrink-0 uppercase italic`}
                 >
                   {category.label}
-                </button>
+                </SpiceButton>
               );
             })}
           </div>

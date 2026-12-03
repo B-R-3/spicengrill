@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 import { Archivo_Black, DM_Sans, Mukta } from "next/font/google";
+import SpiceButton from '@/components/ui/SpiceButton';
 
 /* Même police d'affichage que le menu : remplace par Trasandina (localFont) si tu l'as. */
 const display = Archivo_Black({
@@ -30,7 +31,7 @@ const RESTAURANT = {
   ],
 };
 
-// Note globale affichée sur l'étiquette rose.
+// Note globale affichée sur l'étiquette.
 const RATING = { score: "4,8", count: 312 };
 
 type Review = {
@@ -104,23 +105,13 @@ const dateFormat = new Intl.DateTimeFormat("fr-FR", {
   timeZone: "UTC",
 });
 
-const BUBBLE_BG = ["bg-white", "bg-[#FFF4DC]", "bg-[#BFFBEF]", "bg-[#FFD6E6]"];
-const AVATAR_BG = [
-  "bg-[#FF6FA8]",
-  "bg-[#19E3C8]",
-  "bg-[#FF8A1F]",
-  "bg-[#B197FC]",
-];
-/** Décalage et inclinaison de chaque bulle dans la pile (comme une conversation). */
-const BUBBLE_LAYOUT = [
-  "mr-6 -rotate-1 sm:mr-14",
-  "ml-6 rotate-1 sm:ml-14",
-  "mr-3 -rotate-1 sm:mr-8",
-];
+/** Léger décalage de chaque bulle dans la pile (sans inclinaison). */
+const BUBBLE_LAYOUT = ["mr-6 sm:mr-14", "ml-6 sm:ml-14", "mr-3 sm:mr-8"];
 
+/* Palette : noir, blanc, un seul jaune. */
 const rootStyle = {
   "--ink": "#1B0B2E",
-  "--cream": "#FFF4DC",
+  "--accent": "#FBD200",
 } as CSSProperties;
 
 function Star({ filled }: { filled: boolean }) {
@@ -129,7 +120,7 @@ function Star({ filled }: { filled: boolean }) {
       viewBox="0 0 24 24"
       aria-hidden="true"
       className="h-4 w-4"
-      fill={filled ? "#FFD23F" : "none"}
+      fill={filled ? "#FBD200" : "none"}
       stroke="var(--ink)"
       strokeWidth="1.8"
       strokeLinejoin="miter"
@@ -161,7 +152,7 @@ export default function ReviewsMap() {
     <div style={rootStyle} className={`${body.className} bg-[var(--ink)]`}>
       <style>{`
         @keyframes rv-pop { from { opacity: 0; transform: translateY(26px) scale(.88); } to { opacity: 1; transform: none; } }
-        @keyframes rv-drop { from { opacity: 0; transform: translateY(-24px) rotate(-4deg); } to { opacity: 1; transform: none; } }
+        @keyframes rv-drop { from { opacity: 0; transform: translateY(-24px); } to { opacity: 1; transform: none; } }
         @media (prefers-reduced-motion: no-preference) {
           .rv-pop { animation: rv-pop .55s cubic-bezier(.3,1.4,.5,1) both; transform-origin: 10% 100%; }
           .rv-drop { animation: rv-drop .6s cubic-bezier(.3,1.4,.5,1) .15s both; }
@@ -170,9 +161,9 @@ export default function ReviewsMap() {
 
       <section
         aria-labelledby="avis-titre"
-        className="relative overflow-hidden bg-[#FFD23F] px-5 py-[calc(2.5vw_+_3rem)] text-[var(--ink)] sm:px-8 lg:h-[100svh] lg:px-12 lg:py-[calc(2.5vw_+_1.5rem)] [clip-path:polygon(0_2.5vw,100%_0,100%_calc(100%_-_2.5vw),0_100%)]"
+        className="relative overflow-hidden bg-[var(--accent)] px-5 py-[calc(2.5vw_+_3rem)] text-[var(--ink)] sm:px-8 lg:h-[100svh] lg:px-12 lg:py-[calc(2.5vw_+_1.5rem)] [clip-path:polygon(0_2.5vw,100%_0,100%_calc(100%_-_2.5vw),0_100%)]"
       >
-        {/* Trame de points */}
+        {/* Fond */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-0"
@@ -196,11 +187,11 @@ export default function ReviewsMap() {
             <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
               <h2
                 id="avis-titre"
-                className={`${display.className} -rotate-2 border-4 border-[var(--ink)] bg-white px-5 py-2 text-3xl uppercase leading-none shadow-[6px_6px_0_var(--ink)] sm:text-4xl lg:text-5xl`}
+                className={`${display.className} border-4 border-[var(--ink)] bg-white px-5 py-2 text-3xl uppercase leading-none shadow-[6px_6px_0_var(--ink)] sm:text-4xl lg:text-5xl`}
               >
                 Ils en parlent
               </h2>
-              <div className="rv-drop rotate-2 border-4 border-[var(--ink)] bg-[#FF6FA8] px-4 py-2 shadow-[6px_6px_0_var(--ink)]">
+              <div className="rv-drop border-4 border-[var(--ink)] bg-white px-4 py-2 shadow-[6px_6px_0_var(--ink)]">
                 <p className={`${display.className} text-2xl leading-none`}>
                   {RATING.score} / 5
                 </p>
@@ -216,13 +207,12 @@ export default function ReviewsMap() {
               className="flex min-h-0 flex-1 flex-col justify-center gap-9 py-10"
             >
               {visible.map((review, i) => {
-                const globalIndex = page * PER_PAGE + i;
                 const tailRight = i === 1;
                 return (
                   <li
                     key={review.name + review.date}
                     className={[
-                      "transition-transform duration-300 hover:-translate-y-1 hover:rotate-0 motion-reduce:transition-none",
+                      "transition-transform duration-300 hover:-translate-y-1 motion-reduce:transition-none",
                       BUBBLE_LAYOUT[i % BUBBLE_LAYOUT.length],
                       i === 2 ? "[@media(max-height:720px)]:hidden" : "",
                     ].join(" ")}
@@ -231,9 +221,7 @@ export default function ReviewsMap() {
                       className="rv-pop"
                       style={{ animationDelay: `${i * 130}ms` }}
                     >
-                      <figure
-                        className={`relative border-[3px] border-[var(--ink)] p-4 shadow-[6px_6px_0_var(--ink)] ${BUBBLE_BG[globalIndex % BUBBLE_BG.length]}`}
-                      >
+                      <figure className="relative border-[3px] border-[var(--ink)] bg-white p-4 shadow-[6px_6px_0_var(--ink)]">
                         {/* Pointe de la bulle */}
                         <span
                           aria-hidden="true"
@@ -252,7 +240,7 @@ export default function ReviewsMap() {
                           <div className="flex items-center gap-3">
                             <span
                               aria-hidden="true"
-                              className={`${display.className} flex h-9 w-9 shrink-0 items-center justify-center border-[3px] border-[var(--ink)] text-sm ${AVATAR_BG[globalIndex % AVATAR_BG.length]}`}
+                              className={`${display.className} flex h-9 w-9 shrink-0 items-center justify-center border-[3px] border-[var(--ink)] bg-[var(--ink)] text-sm text-white`}
                             >
                               {review.name.charAt(0)}
                             </span>
@@ -288,52 +276,34 @@ export default function ReviewsMap() {
             </ul>
 
             {/* Pagination + pause */}
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               {Array.from({ length: PAGES }, (_, p) => (
-                <button
+                <SpiceButton
                   key={p}
-                  type="button"
-                  aria-label={`Afficher les avis, page ${p + 1} sur ${PAGES}`}
-                  aria-current={p === page}
+                  size="compact"
+                  variant={p === page ? "dark" : "light"}
                   onClick={() => setPage(p)}
-                  className={`${display.className} h-10 w-10 border-[3px] border-[var(--ink)] text-sm transition-all duration-150 motion-reduce:transition-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[color:var(--ink)] ${
-                    p === page
-                      ? "translate-x-[4px] translate-y-[4px] bg-[var(--ink)] text-white shadow-none"
-                      : "bg-white shadow-[4px_4px_0_var(--ink)] hover:-translate-y-0.5"
-                  }`}
                 >
                   {p + 1}
-                </button>
+                  <span className="sr-only">
+                    {` – avis, page ${p + 1} sur ${PAGES}${p === page ? " (page actuelle)" : ""}`}
+                  </span>
+                </SpiceButton>
               ))}
-              <button
-                type="button"
-                aria-pressed={userPaused}
-                aria-label={
-                  userPaused
-                    ? "Relancer le défilement des avis"
-                    : "Mettre en pause le défilement des avis"
-                }
+              <SpiceButton
+                size="compact"
+                variant="light"
                 onClick={() => setUserPaused((v) => !v)}
-                className="flex h-10 w-10 items-center justify-center border-[3px] border-[var(--ink)] bg-white shadow-[4px_4px_0_var(--ink)] transition-all duration-150 hover:-translate-y-0.5 motion-reduce:transition-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[color:var(--ink)]"
               >
-                <svg
-                  viewBox="0 0 12 12"
-                  aria-hidden="true"
-                  className="h-4 w-4 fill-[var(--ink)]"
-                >
-                  {userPaused ? (
-                    <path d="M2 1l9 5-9 5z" />
-                  ) : (
-                    <path d="M2 1h3v10H2zM7 1h3v10H7z" />
-                  )}
-                </svg>
-              </button>
+                {userPaused ? "Lecture" : "Pause"}
+                <span className="sr-only"> du défilement des avis</span>
+              </SpiceButton>
             </div>
           </div>
 
           {/* ----------------------------- CARTE ---------------------------- */}
           <div className="relative min-h-0">
-            <div className="relative h-[70svh] min-h-[420px] overflow-hidden border-4 border-[var(--ink)] bg-white shadow-[10px_10px_0_#FF6FA8] lg:h-full lg:min-h-0">
+            <div className="relative h-[70svh] min-h-[420px] overflow-hidden border-4 border-[var(--ink)] bg-white shadow-[10px_10px_0_var(--ink)] lg:h-full lg:min-h-0">
               <iframe
                 title={`Carte Google Maps : ${RESTAURANT.name}`}
                 src={MAP_SRC}
@@ -344,26 +314,26 @@ export default function ReviewsMap() {
                   styledMap ? "[filter:grayscale(1)_contrast(1.1)]" : ""
                 }`}
               />
-              {/* Teinte turquoise multipliée sur la carte en niveaux de gris */}
               <div
                 aria-hidden="true"
-                className={`pointer-events-none absolute inset-0  mix-blend-multiply transition-opacity duration-500 ${
+                className={`pointer-events-none absolute inset-0 mix-blend-multiply transition-opacity duration-500 ${
                   styledMap ? "opacity-100" : "opacity-0"
                 }`}
               />
 
-              {/* Bouton : couleurs d'origine / vue stylée */}
-              <button
-                type="button"
-                aria-pressed={styledMap}
-                onClick={() => setStyledMap((v) => !v)}
-                className={`${display.className} absolute right-4 top-4 rotate-2 border-[3px] border-[var(--ink)] bg-[#FFD23F] px-3 py-2 text-xs uppercase shadow-[4px_4px_0_var(--ink)] transition-all duration-150 hover:-translate-y-0.5 hover:rotate-0 motion-reduce:transition-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[color:var(--ink)]`}
-              >
-                {styledMap ? "Couleurs d’origine" : "Noir et blanc"}
-              </button>
+              {/* Bouton : couleurs d'origine / noir et blanc */}
+              <div className="absolute right-4 top-4">
+                <SpiceButton
+                  size="compact"
+                  variant="light"
+                  onClick={() => setStyledMap((v) => !v)}
+                >
+                  {styledMap ? "Couleurs d’origine" : "Noir et blanc"}
+                </SpiceButton>
+              </div>
 
               {/* Fiche pratique */}
-              <div className="rv-drop absolute bottom-4 left-4 right-4 -rotate-1 border-[3px] border-[var(--ink)] bg-white p-4 shadow-[6px_6px_0_var(--ink)] sm:right-auto sm:max-w-xs">
+              <div className="rv-drop absolute bottom-4 left-4 right-4 border-[3px] border-[var(--ink)] bg-white p-4 shadow-[6px_6px_0_var(--ink)] sm:right-auto sm:max-w-xs">
                 <div className="flex items-start justify-between gap-3">
                   <p
                     className={`${display.className} text-lg uppercase leading-tight`}
@@ -372,7 +342,7 @@ export default function ReviewsMap() {
                   </p>
                   <span
                     aria-hidden="true"
-                    className={`${devanagari.className} shrink-0 border-[3px] border-[var(--ink)] bg-[#FFD23F] px-2 text-lg leading-[1.4]`}
+                    className={`${devanagari.className} shrink-0 border-[3px] border-[var(--ink)] bg-[var(--accent)] px-2 text-lg leading-[1.4]`}
                   >
                     स्वागत
                   </span>
@@ -389,20 +359,22 @@ export default function ReviewsMap() {
                   ))}
                 </dl>
                 <div className="mt-4 flex flex-wrap gap-3">
-                  <a
-                    href={DIRECTIONS_HREF}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`${display.className} border-[3px] border-[var(--ink)] bg-[#FFD23F] px-4 py-2 text-xs uppercase shadow-[4px_4px_0_var(--ink)] transition-all duration-150 hover:-translate-y-0.5 active:translate-x-[4px] active:translate-y-[4px] active:shadow-none motion-reduce:transition-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[color:var(--ink)]`}
+                  <SpiceButton
+                    size="compact"
+                    variant="dark"
+                    onClick={() =>
+                      window.open(DIRECTIONS_HREF, "_blank", "noopener,noreferrer")
+                    }
                   >
                     Itinéraire
-                  </a>
-                  <a
+                  </SpiceButton>
+                  <SpiceButton
+                    size="compact"
+                    variant="light"
                     href={`tel:${RESTAURANT.phone.replace(/\s/g, "")}`}
-                    className={`${display.className} border-[3px] border-[var(--ink)] bg-white px-4 py-2 text-xs uppercase shadow-[4px_4px_0_var(--ink)] transition-all duration-150 hover:-translate-y-0.5 active:translate-x-[4px] active:translate-y-[4px] active:shadow-none motion-reduce:transition-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[color:var(--ink)]`}
                   >
                     Appeler
-                  </a>
+                  </SpiceButton>
                 </div>
               </div>
             </div>

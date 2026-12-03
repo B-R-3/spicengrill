@@ -1,5 +1,6 @@
 
 import Link from "next/link";
+import SpiceButton from '@/components/ui/SpiceButton';
 
 const navigation = [
   { label: "Accueil", href: "/" },
@@ -80,27 +81,21 @@ export default function Footer() {
               sur les réseaux sociaux.
             </p>
 
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-row items-center justify-center gap-3">
+            <SpiceButton
+              variant="light"
+              className="min-h-[42px] min-w-0 gap-2 px-5 py-2 !text-[10px] tracking-[2px] sm:!text-xs"
+            >
+              TikTok
+            </SpiceButton>
 
-              <a
-                href="https://www.instagram.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="border border-white/50 px-5 py-3 text-[10px] font-black uppercase tracking-[2px] transition-all hover:bg-white hover:text-black"
-              >
-                Instagram ↗
-              </a>
-
-              <a
-                href="https://www.tiktok.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="border border-white/50 px-5 py-3 text-[10px] font-black uppercase tracking-[2px] transition-all hover:bg-white hover:text-black"
-              >
-                TikTok ↗
-              </a>
-
-            </div>
+            <SpiceButton
+              variant="light"
+              className="min-h-[42px] min-w-0 gap-2 px-5 py-2 !text-[10px] tracking-[2px] sm:!text-xs"
+            >
+              Instagram
+            </SpiceButton>
+          </div>
           </div>
 
         </div>
