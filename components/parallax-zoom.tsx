@@ -47,11 +47,11 @@ const DEFAULT_IMAGES: Picture[] = [
     alt: "5",
   },
   {
-    src: "/2.jpg",
+    src: "/5.jpg",
     alt: "6",
   },
   {
-    src: "/Yellow.jpg",
+    src: "/2.jpg",
     alt: "7",
   },
 ];

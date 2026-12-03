@@ -852,30 +852,17 @@ function SauceSpiceLevel({ level }: { level: 0 | 1 | 2 | 3 }) {
 }
 
 /** Naan en SVG. Les définitions (#sauce-naan-shape / #sauce-naan-grad) sont déclarées une fois dans le composant. */
+/** Naan réaliste en PNG transparent */
 function Naan() {
   return (
-    <svg viewBox="0 0 200 260" className="h-full w-full overflow-visible" aria-hidden="true">
-      <path d={NAAN_PATH} fill="url(#sauce-naan-grad)" stroke="#A8661B" strokeWidth="4" strokeLinejoin="round" />
-
-      {BLISTERS.map(([cx, cy, rx, ry], i) => (
-        <ellipse key={i} cx={cx} cy={cy} rx={rx} ry={ry} fill="#7A3E10" opacity="0.55" />
-      ))}
-      <ellipse cx="70" cy="40" rx="22" ry="7" fill="#FFE9B0" opacity="0.55" transform="rotate(-24 70 40)" />
-
-      {/* Sauce : une vague qui monte le long du naan */}
-      <g clipPath="url(#sauce-naan-shape)">
-        <path
-          className="sauce-fill"
-          d="M-10 146 Q10 130 30 146 T70 146 T110 146 T150 146 T190 146 T230 146 V290 H-10Z"
-          style={{ fill: 'var(--sauce)', stroke: 'rgba(0,0,0,0.22)', strokeWidth: 2 }}
-        />
-      </g>
-
-      <path d={NAAN_PATH} fill="none" stroke="#A8661B" strokeWidth="4" strokeLinejoin="round" />
-    </svg>
+    <img
+      src="/food/nn.png"
+      alt="Naan indien"
+      className="h-full w-full object-contain overflow-visible"
+      draggable={false}
+    />
   );
 }
-
 /* -------------------------------------------------------------------------- */
 /*  Décor flottant (suit la souris grâce aux variables --mx / --my)           */
 /* -------------------------------------------------------------------------- */
@@ -979,7 +966,7 @@ function SaucesShowcase({
         /* Naan : invisible tant qu'on ne survole pas le pot, il disparaît dès qu'on le quitte */
         .sauce-naan {
           position: absolute;
-          left: 11%;
+          left: 45%;
           width: 78%;
           bottom: 55%;
           aspect-ratio: 200 / 260;
