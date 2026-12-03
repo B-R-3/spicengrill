@@ -5,6 +5,7 @@ import type { CSSProperties, RefObject } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Archivo_Black, DM_Sans, Mukta } from 'next/font/google';
+import SpiceButton from '@/components/ui/SpiceButton';
 
 const display = Archivo_Black({ subsets: ['latin'], weight: '400', display: 'swap' });
 const body = DM_Sans({ subsets: ['latin'], display: 'swap' });
@@ -44,6 +45,85 @@ type Category = {
   kind?: 'drinks';
   dishes: Dish[];
 };
+
+export type Sauce = {
+  id: string;
+  name: string;
+  description: string;
+  pairing: string;
+  /** Phrase affichée dans la bulle de maman */
+  quote: string;
+  /** Photo du pot (/public/sauces) */
+  image: string;
+  /** Couleur de fond de la section quand la sauce est active */
+  color: string;
+  spice: 0 | 1 | 2 | 3;
+};
+
+export const SAUCES: Sauce[] = [
+  {
+    id: 'menthe',
+    name: 'Chutney menthe',
+    description: 'Menthe, coriandre et citron vert. Fraîche, vive, avec un petit coup de piment vert.',
+    pairing: 'Samosas, tikka',
+    quote: 'Fraîche, pour calmer le feu !',
+    image: '/sauces/menthe.webp',
+    color: '#9BE564',
+    spice: 2,
+  },
+  {
+    id: 'korma',
+    name: 'Golden korma',
+    description: 'Une sauce dorée, crémeuse et douce, parfumée au safran et aux épices tendres.',
+    pairing: 'Naan beurre, poulet',
+    quote: 'Douce, comme à la maison.',
+    image: '/sauces/korma.webp',
+    color: '#FFC83D',
+    spice: 1,
+  },
+  {
+    id: 'butter',
+    name: 'Butter sauce',
+    description: 'Tomate, beurre et crème, mijotées longuement. Onctueuse et réconfortante.',
+    pairing: 'Naan, poulet tikka',
+    quote: 'Celle que tout le monde réclame.',
+    image: '/sauces/butter.webp',
+    color: '#FF8A1F',
+    spice: 1,
+  },
+  {
+    id: 'rose',
+    name: 'Sauce rose',
+    description: 'Yaourt, paprika et piment du Cachemire : colorée, lisse, légèrement relevée.',
+    pairing: 'Kebabs, grillades',
+    quote: 'Attention, ça réveille !',
+    image: '/sauces/rose.webp',
+    color: '#FF6FA8',
+    spice: 2,
+  },
+  {
+    id: 'achar',
+    name: 'Achar',
+    description: 'Le pickle maison : épices entières, huile de moutarde et piment. Pour les courageux.',
+    pairing: 'Biryani, naan',
+    quote: 'Pour les courageux !',
+    image: '/sauces/achar.webp',
+    color: '#FF7A59',
+    spice: 3,
+  },
+  {
+    id: 'raita',
+    name: 'Raïta',
+    description: 'Yaourt, herbes fraîches et cumin grillé. Le geste fraîcheur après un plat épicé.',
+    pairing: 'Biryani, grillades',
+    quote: 'Pour apaiser le piment.',
+    image: '/sauces/raita.webp',
+    color: '#6FE3E0',
+    spice: 0,
+  },
+];
+
+
 
 const photo = (seed: string) => `https://picsum.photos/seed/${seed}/800/1200`;
 
@@ -680,9 +760,513 @@ function SpiceLevel({ level }: { level: Spice }) {
   );
 }
 
+/* -------------------------------------------------------------------------- */
+/*  Petits dessins                                                            */
+/* -------------------------------------------------------------------------- */
+
+const CHILI_PATH =
+  'M18 3c1 0 2 .6 2 1.5 0 .8-.6 1.3-1.3 1.6C18 12 12 19 4 20.5c-1 .2-1.6-.6-1.2-1.4C6 14 8 9 13 6.5c.8-.4 1.4-1 1.8-2C15.2 3.6 16.5 3 18 3z';
+
+// Étoile de badiane à 8 branches
+const STAR_POINTS = Array.from({ length: 16 }, (_, i) => {
+  const r = i % 2 === 0 ? 11 : 4.6;
+  const a = (i * Math.PI) / 8 - Math.PI / 2;
+  return `${(12 + r * Math.cos(a)).toFixed(2)},${(12 + r * Math.sin(a)).toFixed(2)}`;
+}).join(' ');
+
+// Naan : goutte, pointe vers le bas (c'est elle qui plonge dans le pot)
+const NAAN_PATH =
+  'M100 6C158 6 198 66 184 128C173 178 132 228 100 254C68 228 27 178 16 128C2 66 42 6 100 6Z';
+
+const BLISTERS: [number, number, number, number][] = [
+  [78, 58, 10, 6],
+  [128, 82, 8, 5],
+  [100, 118, 12, 7],
+  [60, 138, 7, 5],
+  [140, 150, 9, 6],
+  [94, 184, 7, 5],
+  [118, 212, 5, 4],
+  [70, 96, 5, 4],
+];
+
+function SpiceMark({ kind, color }: { kind: 'chili' | 'star' | 'leaf'; color: string }) {
+  const common = {
+    viewBox: '0 0 24 24',
+    'aria-hidden': true,
+    className: 'h-full w-full',
+    fill: color,
+    stroke: 'var(--ink)',
+    strokeWidth: 1.4,
+    strokeLinejoin: 'round' as const,
+  };
+
+  if (kind === 'chili') {
+    return (
+      <svg {...common}>
+        <path d={CHILI_PATH} />
+      </svg>
+    );
+  }
+
+  if (kind === 'star') {
+    return (
+      <svg {...common}>
+        <polygon points={STAR_POINTS} />
+      </svg>
+    );
+  }
+
+  return (
+    <svg {...common}>
+      <path d="M12 1L21 12L12 23L3 12Z" />
+      <path d="M12 5V20" fill="none" />
+    </svg>
+  );
+}
+
+function SauceChili({ filled }: { filled: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="h-4 w-4"
+      fill={filled ? 'var(--ink)' : 'none'}
+      stroke="var(--ink)"
+      strokeWidth="1.5"
+      strokeLinejoin="round"
+      opacity={filled ? 1 : 0.35}
+    >
+      <path d={CHILI_PATH} />
+    </svg>
+  );
+}
+
+function SauceSpiceLevel({ level }: { level: 0 | 1 | 2 | 3 }) {
+  if (level === 0) return <span>Pas piquant</span>;
+
+  return (
+    <span role="img" aria-label={`Piment : ${level} sur 3`} className="inline-flex gap-0.5">
+      {[1, 2, 3].map((n) => (
+        <SauceChili key={n} filled={n <= level} />
+      ))}
+    </span>
+  );
+}
+
+/** Naan en SVG. Les définitions (#sauce-naan-shape / #sauce-naan-grad) sont déclarées une fois dans le composant. */
+function Naan() {
+  return (
+    <svg viewBox="0 0 200 260" className="h-full w-full overflow-visible" aria-hidden="true">
+      <path d={NAAN_PATH} fill="url(#sauce-naan-grad)" stroke="#A8661B" strokeWidth="4" strokeLinejoin="round" />
+
+      {BLISTERS.map(([cx, cy, rx, ry], i) => (
+        <ellipse key={i} cx={cx} cy={cy} rx={rx} ry={ry} fill="#7A3E10" opacity="0.55" />
+      ))}
+      <ellipse cx="70" cy="40" rx="22" ry="7" fill="#FFE9B0" opacity="0.55" transform="rotate(-24 70 40)" />
+
+      {/* Sauce : une vague qui monte le long du naan */}
+      <g clipPath="url(#sauce-naan-shape)">
+        <path
+          className="sauce-fill"
+          d="M-10 146 Q10 130 30 146 T70 146 T110 146 T150 146 T190 146 T230 146 V290 H-10Z"
+          style={{ fill: 'var(--sauce)', stroke: 'rgba(0,0,0,0.22)', strokeWidth: 2 }}
+        />
+      </g>
+
+      <path d={NAAN_PATH} fill="none" stroke="#A8661B" strokeWidth="4" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Décor flottant (suit la souris grâce aux variables --mx / --my)           */
+/* -------------------------------------------------------------------------- */
+
+const DECOR: {
+  kind: 'chili' | 'star' | 'leaf';
+  x: number;
+  y: number;
+  size: number;
+  rot: number;
+  depth: number;
+  color: string;
+  dur: number;
+}[] = [
+  { kind: 'chili', x: 4, y: 10, size: 58, rot: -28, depth: 34, color: '#FF4D3D', dur: 7 },
+  { kind: 'star', x: 27, y: 3, size: 40, rot: 12, depth: 20, color: '#FFD23F', dur: 6 },
+  { kind: 'leaf', x: 93, y: 12, size: 50, rot: 24, depth: 36, color: '#FFF4DC', dur: 8 },
+  { kind: 'chili', x: 90, y: 74, size: 52, rot: 38, depth: 30, color: '#FFD23F', dur: 6.5 },
+  { kind: 'star', x: 8, y: 82, size: 46, rot: -10, depth: 26, color: '#FFF4DC', dur: 7.5 },
+  { kind: 'leaf', x: 70, y: 92, size: 36, rot: -30, depth: 18, color: '#FF4D3D', dur: 9 },
+];
+
+
+function SaucesShowcase({
+  index,
+  onSelect,
+}: {
+  index: number;
+  onSelect: (i: number) => void;
+}) {
+  const [dip, setDip] = useState<number | null>(null);
+  const timer = useRef(0);
+  const pointer = useRef('mouse');
+  const sauce = SAUCES[index];
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const startDip = (i: number, autoStop = false) => {
+    window.clearTimeout(timer.current);
+    onSelect(i);
+    setDip(i);
+    if (autoStop) timer.current = window.setTimeout(() => setDip(null), 2600);
+  };
+
+  const stopDip = () => {
+    window.clearTimeout(timer.current);
+    setDip(null);
+  };
+
+  return (
+    <div className="relative flex h-full w-full flex-col items-center justify-center gap-10 py-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-10 lg:py-0">
+      <style>{`
+        .sauce-wheel {
+          --wheel: clamp(280px, min(92vw, calc(100svh - 420px)), 540px);
+          --pot: calc(var(--wheel) * .27);
+          --R: calc(var(--wheel) * .365);
+          position: relative;
+          width: var(--wheel);
+          height: var(--wheel);
+        }
+        .sauce-ring { position: absolute; inset: 0; }
+
+        /* Un point à l'origine de la roue, qu'on tourne puis qu'on éloigne du centre */
+        .sauce-slot {
+          position: absolute;
+          left: 50%;
+          top: 50%;
+          width: 0;
+          height: 0;
+          transform: rotate(var(--a)) translateY(calc(var(--R) * -1));
+        }
+        .sauce-pos {
+          position: absolute;
+          width: var(--pot);
+          height: var(--pot);
+          left: calc(var(--pot) / -2);
+          top: calc(var(--pot) / -2);
+        }
+        .sauce-counter, .sauce-upright { width: 100%; height: 100%; }
+        .sauce-upright { transform: rotate(calc(var(--a) * -1)); }
+        .sauce-item { position: relative; width: 100%; height: 100%; }
+
+        .sauce-pot {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+          border: 4px solid var(--ink);
+          background: var(--ink);
+          box-shadow: 6px 6px 0 var(--ink);
+          transition: transform .2s ease, box-shadow .2s ease;
+          cursor: pointer;
+        }
+        .sauce-item.is-selected .sauce-pot { box-shadow: 6px 6px 0 #FFD23F; }
+        .sauce-item.is-dipping .sauce-pot,
+        .sauce-pot:focus-visible {
+          transform: scale(1.08) rotate(-2deg);
+          box-shadow: 10px 10px 0 #fff;
+        }
+        .sauce-pot:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+
+        /* Naan : invisible tant qu'on ne survole pas le pot, il disparaît dès qu'on le quitte */
+        .sauce-naan {
+          position: absolute;
+          left: 11%;
+          width: 78%;
+          bottom: 55%;
+          aspect-ratio: 200 / 260;
+          pointer-events: none;
+          transform-origin: 50% 100%;
+          opacity: 0;
+          visibility: hidden;
+        }
+        .sauce-item.is-dipping .sauce-naan { opacity: 1; visibility: visible; }
+        .sauce-naan-enter, .sauce-naan-bob { width: 100%; height: 100%; transform-origin: 50% 100%; }
+        .sauce-item.is-dipping .sauce-naan-enter { transform: rotate(-14deg); }
+        .sauce-fill { transform: translateY(0); }
+
+        @keyframes sauce-spin { to { transform: rotate(360deg); } }
+        @keyframes sauce-unspin { to { transform: rotate(-360deg); } }
+
+        @keyframes sauce-naan-in {
+          0%   { transform: translate(70%, -170%) rotate(48deg); opacity: 0; }
+          40%  { transform: translate(10%, -42%) rotate(-4deg); opacity: 1; }
+          60%  { transform: translate(0, 5%) rotate(-14deg); opacity: 1; }
+          100% { transform: translate(0, 0) rotate(-14deg); opacity: 1; }
+        }
+        @keyframes sauce-naan-bob {
+          0%, 100% { transform: translateY(0) rotate(0deg); }
+          50% { transform: translateY(-10%) rotate(3deg); }
+        }
+        @keyframes sauce-fill { from { transform: translateY(160px); } to { transform: translateY(0); } }
+
+        @keyframes sauce-pop {
+          from { opacity: 0; transform: scale(.6) rotate(-10deg); }
+          to { opacity: 1; transform: none; }
+        }
+        @keyframes sauce-sway { 0%, 100% { rotate: -3deg; } 50% { rotate: 1.5deg; } }
+        @keyframes sauce-float {
+          0%, 100% { transform: translateY(0) rotate(var(--r)); }
+          50% { transform: translateY(-16px) rotate(calc(var(--r) + 10deg)); }
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+          .sauce-ring { animation: sauce-spin 48s linear infinite; }
+          .sauce-counter { animation: sauce-unspin 48s linear infinite; }
+          .sauce-wheel:hover .sauce-ring,
+          .sauce-wheel:hover .sauce-counter,
+          .sauce-wheel.is-paused .sauce-ring,
+          .sauce-wheel.is-paused .sauce-counter { animation-play-state: paused; }
+
+          .sauce-item.is-dipping .sauce-naan-enter { animation: sauce-naan-in .7s cubic-bezier(.2,.9,.3,1) both; }
+          .sauce-item.is-dipping .sauce-naan-bob { animation: sauce-naan-bob 1.5s ease-in-out .8s infinite; }
+          .sauce-item.is-dipping .sauce-fill { animation: sauce-fill .6s cubic-bezier(.2,.8,.2,1) .35s both; }
+
+          .sauce-pop { animation: sauce-pop .5s cubic-bezier(.3,1.5,.5,1) both; }
+          .sauce-mom { animation: sauce-sway 5s ease-in-out infinite; }
+          .sauce-float { animation: sauce-float var(--dur) ease-in-out infinite; }
+        }
+      `}</style>
+
+      {/* Définitions SVG partagées par tous les naans */}
+      <svg width="0" height="0" className="absolute" aria-hidden="true">
+        <defs>
+          <clipPath id="sauce-naan-shape">
+            <path d={NAAN_PATH} />
+          </clipPath>
+          <linearGradient id="sauce-naan-grad" x1="0" y1="0" x2="0.4" y2="1">
+            <stop offset="0" stopColor="#FBE0A0" />
+            <stop offset="0.55" stopColor="#EDB259" />
+            <stop offset="1" stopColor="#D58A2E" />
+          </linearGradient>
+        </defs>
+      </svg>
+
+      {/* Épices flottantes */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
+        {DECOR.map((d, i) => (
+          <div
+            key={i}
+            className="absolute will-change-transform"
+            style={{
+              left: `${d.x}%`,
+              top: `${d.y}%`,
+              width: d.size,
+              height: d.size,
+              transform: `translate3d(calc(var(--mx, 0) * -${d.depth}px), calc(var(--my, 0) * -${d.depth}px), 0)`,
+            }}
+          >
+            <div
+              className="sauce-float h-full w-full"
+              style={{ '--r': `${d.rot}deg`, '--dur': `${d.dur}s`, transform: `rotate(${d.rot}deg)` } as CSSProperties}
+            >
+              <SpiceMark kind={d.kind} color={d.color} />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Maman, sur le côté */}
+      <div className="relative z-10 order-3 flex justify-center lg:order-1 lg:justify-self-start">
+        <div className="relative">
+          <div
+            className="sauce-mom w-[clamp(150px,15vw,230px)] border-4 border-[var(--ink)] bg-[var(--cream)] p-3"
+            style={{ boxShadow: '8px 8px 0 var(--ink)', rotate: '-3deg' }}
+          >
+            <Image
+              src="/sauces/mom-made.webp"
+              alt="Logo Spice N Grill, Mom-Made"
+              width={640}
+              height={928}
+              sizes="230px"
+              className="h-auto w-full select-none"
+              draggable={false}
+            />
+          </div>
+
+          {/* Bulle : maman commente la sauce sélectionnée */}
+          <div key={sauce.id} className="sauce-pop absolute -right-6 -top-8 z-10 max-w-[10rem] sm:-right-10 lg:-right-20 lg:-top-6">
+            <p
+              className={`${display.className} relative rotate-2 border-[3px] border-[var(--ink)] bg-white px-3 py-2 text-xs uppercase leading-tight`}
+              style={{ boxShadow: '4px 4px 0 var(--ink)' }}
+            >
+              {sauce.quote}
+              <span
+                aria-hidden="true"
+                className="absolute -bottom-[9px] left-4 h-4 w-4 rotate-45 border-b-[3px] border-r-[3px] border-[var(--ink)] bg-white"
+              />
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Roue de pots */}
+      <div className="relative z-10 order-1 lg:order-2">
+        <div
+          role="group"
+          aria-label="Choisir une sauce"
+          className={`sauce-wheel ${dip !== null ? 'is-paused' : ''}`}
+        >
+          {/* Piste de la roue */}
+          <svg viewBox="0 0 100 100" aria-hidden="true" className="absolute inset-0 h-full w-full">
+            <circle
+              cx="50"
+              cy="50"
+              r="36.5"
+              fill="none"
+              stroke="var(--ink)"
+              strokeWidth="0.7"
+              strokeDasharray="1.8 2.2"
+              opacity="0.55"
+            />
+          </svg>
+
+          <div className="sauce-ring">
+            {SAUCES.map((s, i) => {
+              const angle = (360 / SAUCES.length) * i;
+              const dipping = dip === i;
+
+              return (
+                <div
+                  key={s.id}
+                  className="sauce-slot"
+                  style={{ '--a': `${angle}deg`, zIndex: dipping ? 30 : index === i ? 10 : 1 } as CSSProperties}
+                >
+                  <div className="sauce-pos">
+                    <div className="sauce-counter">
+                      <div className="sauce-upright">
+                        <div
+                          className={`sauce-item ${dipping ? 'is-dipping' : ''} ${index === i ? 'is-selected' : ''}`}
+                          style={{ '--sauce': s.color } as CSSProperties}
+                        >
+                          <button
+                            type="button"
+                            className="sauce-pot"
+                            aria-label={`${s.name} : tremper un naan`}
+                            aria-pressed={index === i}
+                            onPointerDown={(e) => {
+                              pointer.current = e.pointerType;
+                            }}
+                            onPointerEnter={(e) => {
+                              pointer.current = e.pointerType;
+                              if (e.pointerType === 'mouse') startDip(i);
+                            }}
+                            onPointerLeave={(e) => {
+                              if (e.pointerType === 'mouse') stopDip();
+                            }}
+                            onFocus={() => startDip(i)}
+                            onBlur={stopDip}
+                            onClick={() => startDip(i, pointer.current !== 'mouse')}
+                          >
+                            <Image
+                              src={s.image}
+                              alt=""
+                              fill
+                              sizes="150px"
+                              draggable={false}
+                              className="select-none object-cover"
+                            />
+                          </button>
+
+                          <div aria-hidden="true" className="sauce-naan">
+                            <div className="sauce-naan-enter">
+                              <div className="sauce-naan-bob">
+                                <Naan />
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Centre de la roue */}
+          <div
+            className="pointer-events-none absolute left-1/2 top-1/2 z-[5] flex flex-col items-center justify-center border-4 border-[var(--ink)] bg-[var(--cream)] p-2 text-center text-[var(--ink)]"
+            style={{
+              width: 'calc(var(--wheel) * .3)',
+              height: 'calc(var(--wheel) * .3)',
+              transform: 'translate(-50%, -50%) rotate(-4deg)',
+              boxShadow: '6px 6px 0 var(--ink)',
+            }}
+          >
+            <span
+              className={`${display.className} uppercase leading-none`}
+              style={{ fontSize: 'calc(var(--wheel) * .05)' }}
+            >
+              Trempe ton naan
+            </span>
+            <span className="mt-1 font-semibold leading-tight" style={{ fontSize: 'calc(var(--wheel) * .031)' }}>
+              Survole ou touche un pot
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Fiche de la sauce */}
+      <div className="relative z-20 order-2 flex w-full max-w-[17rem] flex-col items-center gap-4 text-center lg:order-3 lg:items-start lg:justify-self-end lg:text-left xl:max-w-xs">
+        <div key={sauce.id} aria-live="polite" className="flex flex-col items-center gap-4 lg:items-start">
+          <div className="sauce-pop">
+            <h3
+              className={`${display.className} -rotate-2 border-4 border-[var(--ink)] bg-white px-5 py-3 text-2xl uppercase leading-none sm:text-3xl`}
+              style={{ boxShadow: '6px 6px 0 var(--ink)' }}
+            >
+              {sauce.name}
+            </h3>
+          </div>
+
+          <div className="sauce-pop" style={{ animationDelay: '120ms' }}>
+            <p
+              className="rotate-1 border-[3px] border-[var(--ink)] bg-white px-4 py-3 text-sm font-semibold leading-snug sm:text-base"
+              style={{ boxShadow: '5px 5px 0 var(--ink)' }}
+            >
+              {sauce.description}
+            </p>
+          </div>
+
+          <div
+            className="sauce-pop flex flex-wrap items-center justify-center gap-3 lg:justify-start"
+            style={{ animationDelay: '200ms' }}
+          >
+            <span className="inline-flex items-center gap-2 border-[3px] border-[var(--ink)] bg-[var(--cream)] px-3 py-1.5 text-sm font-bold">
+              <SauceSpiceLevel level={sauce.spice} />
+            </span>
+            <span className="border-[3px] border-[var(--ink)] bg-[var(--cream)] px-3 py-1.5 text-sm font-bold">
+              Avec : {sauce.pairing}
+            </span>
+          </div>
+        </div>
+
+        <Link
+          href="/commander"
+          className={`${display.className} -rotate-1 border-[3px] border-[var(--ink)] bg-[#FFD23F] px-6 py-3 text-sm uppercase text-[var(--ink)] transition-all duration-150 hover:-translate-y-1 hover:rotate-1 active:translate-x-[5px] active:translate-y-[5px] active:!shadow-none motion-reduce:transition-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[color:var(--ink)]`}
+          style={{ boxShadow: '5px 5px 0 var(--ink)' }}
+        >
+          Commander
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 export default function MenuSelection() {
   const [activeId, setActiveId] = useState(CATEGORIES[0].id);
   const [drinkIndex, setDrinkIndex] = useState(0);
+  const [sauceIndex, setSauceIndex] = useState(0);
   const [seed, setSeed] = useState(0);
   // Saveur précédente pendant la transition (null = pas de transition)
   const [from, setFrom] = useState<{ index: number; seed: number } | null>(null);
@@ -696,7 +1280,8 @@ export default function MenuSelection() {
   const activeIndex = CATEGORIES.indexOf(active);
 
   const isDrinks = active.kind === 'drinks';
-  const isEmpty = !isDrinks && active.dishes.length === 0;
+  const isSauces = active.id === 'sauces';
+  const isEmpty = !isDrinks && !isSauces && active.dishes.length === 0;
 
   const fruits = useMemo(() => buildFruits(activeDrink, seed), [activeDrink, seed]);
   const prevFruits = useMemo(
@@ -866,7 +1451,7 @@ export default function MenuSelection() {
                     'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[color:var(--ink)]',
                     isActive
                       ? 'translate-x-[5px] translate-y-[5px] bg-[#FFD23F] text-[var(--ink)] shadow-none'
-                      : 'bg-white text-[var(--ink)] shadow-[5px_5px_0_var(--ink)] hover:-translate-y-1 hover:-rotate-1 hover:shadow-[5px_9px_0_var(--ink)]',
+                      : 'bg-[var(--ink)] text-[var(--cream)] shadow-[5px_5px_0_#FFD23F] hover:-translate-y-1 hover:-rotate-1 hover:bg-[#FFD23F] hover:text-[var(--ink)] hover:shadow-[5px_9px_0_var(--ink)]',
                   ].join(' ')}
                 >
                   {category.label}
@@ -875,14 +1460,14 @@ export default function MenuSelection() {
             })}
           </div>
 
-          {!isDrinks && (
+          {!isDrinks && !isSauces && (
             <p className="mx-auto mt-4 max-w-xl text-center text-lg font-semibold">
               {active.intro}
             </p>
           )}
 
           {/* Légende des plats */}
-          {!isDrinks && !isEmpty && (
+          {!isDrinks && !isSauces && !isEmpty && (
             <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm font-medium">
               <span className="inline-flex items-center gap-2">
                 <DietMark veg /> Végétarien
@@ -907,6 +1492,10 @@ export default function MenuSelection() {
                 from={fromDrink}
                 onSelect={selectDrink}
               />
+            </div>
+          ) : isSauces ? (
+            <div key={active.id} className="relative z-10 mt-4 min-h-0 flex-1">
+              <SaucesShowcase index={sauceIndex} onSelect={setSauceIndex} />
             </div>
           ) : isEmpty ? (
             <div key={active.id} className="flex min-h-0 flex-1 items-center py-8">
@@ -978,7 +1567,7 @@ export default function MenuSelection() {
           )}
 
           {/* Appel à l'action */}
-          {!isDrinks && (
+          {!isDrinks && !isSauces && (
           <div className="mt-5 flex flex-col items-center gap-3 text-center lg:flex-row lg:justify-center lg:gap-6">
             <Link
               href="/commander"

@@ -31,19 +31,19 @@ const DEFAULT_IMAGES: Picture[] = [
     alt: " centrale",
   },
   {
-    src: "/Bowl.jpg",
+    src: "/Madras.jpg",
     alt: "  2",
   },
   {
-    src: "/Madras.jpg",
+    src: "/1.png",
     alt: "  3",
   },
   {
-    src: "/naanza.jpg",
+    src: "/ST3.png",
     alt: "  4",
   },
   {
-    src: "/chiken.jpg",
+    src: "/ST2.WEBP",
     alt: "5",
   },
   {
@@ -64,18 +64,18 @@ const DEFAULT_IMAGES: Picture[] = [
  */
 const LAYOUT = [
   { width: "20vw", height: "20vh", top: "0vh", left: "0vw", scaleIndex: 0 }, // centre
-  { width: "35vw", height: "30vh", top: "-30vh", left: "5vw", scaleIndex: 1 },
-  { width: "20vw", height: "45vh", top: "-10vh", left: "-25vw", scaleIndex: 2 },
-  { width: "25vw", height: "25vh", top: "0vh", left: "27.5vw", scaleIndex: 1 },
-  { width: "20vw", height: "25vh", top: "27.5vh", left: "5vw", scaleIndex: 2 },
+  { width: "25vw", height: "30vh", top: "-30vh", left: "0vw", scaleIndex: 1 },
+  { width: "20vw", height: "75vh", top: "-30vh", left: "-25vw", scaleIndex: 2 },
+  { width: "15vw", height: "45vh", top: "-15vh", left: "22.5vw", scaleIndex: 1 },
+  { width: "10vw", height: "30vh", top: "32.5vh", left: "-1vw", scaleIndex: 2 },
   {
-    width: "30vw",
+    width: "25vw",
     height: "25vh",
     top: "27.5vh",
     left: "-22.5vw",
     scaleIndex: 3,
   },
-  { width: "15vw", height: "15vh", top: "22.5vh", left: "25vw", scaleIndex: 4 },
+  { width: "25vw", height: "30vh", top: "28.5vh", left: "25vw", scaleIndex: 4 },
 ] as const;
 
 export default function ZoomParallax({
