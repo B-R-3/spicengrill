@@ -235,7 +235,7 @@ export default function ImageCarousel() {
           "
           >
             <span className="h-px w-8 bg-[#FBD200]" />
-            L univers SPICE
+            L univers SPICE N GRILL
             <span className="h-px w-8 bg-[#FBD200]" />
           </div>
 
@@ -262,17 +262,8 @@ export default function ImageCarousel() {
                 text-white sm:text-5xl
               "
               >
-                Ça sort du <span className="text-[#FBD200]">tandoor</span>
+                CULTURE OF <span className="text-[#FBD200]">FLAVOR</span>
               </h2>
-
-              <span
-                className="
-                text-3xl font-black italic
-                text-[#FBD200] sm:text-5xl
-              "
-              >
-                ↗
-              </span>
             </div>
           </div>
 
@@ -336,7 +327,7 @@ export default function ImageCarousel() {
         {/* BOUTONS RÉSEAUX SOCIAUX */}
         <div className="flex flex-col items-center gap-5 px-5">
           <p className="text-center text-xs font-bold uppercase tracking-[3px] text-white/60">
-            Retrouvez SPICE au quotidien
+            Retrouvez SPICE N GRILL au quotidien
           </p>
 
           <div className="flex flex-row items-center justify-center gap-3">

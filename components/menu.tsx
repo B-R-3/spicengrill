@@ -172,7 +172,7 @@ const CATEGORIES: Category[] = [
     bg: 'bg-[#B197FC]',
     intro: 'Riz basmati cuit à l’étouffée avec la viande ou les légumes, parfumé au safran.',
     dishes: [
-      { name: 'Biryani poulet', description: 'Basmati, poulet, safran, oignons dorés.', image: '/food/Biryani.JPG', veg: false, spice: 2 },
+      { name: 'Biryani poulet', description: 'Basmati, poulet, safran, oignons dorés.', image: '/food/Mix legumes.JPG', veg: false, spice: 2 },
       { name: 'Biryani agneau', description: 'Basmati, agneau, menthe, épices entières.', image: '/food/026A4868.JPG', veg: false, spice: 2 },
       { name: 'Biryani légumes', description: 'Légumes de saison, safran, raïta.', image: '/food/Mix legumes.JPG', veg: true, spice: 1 },
       { name: 'Riz au cumin', description: 'Basmati, graines de cumin, ghee.', image: '/food/Bowl Lemon.JPG', veg: true, spice: 0 },
@@ -186,7 +186,7 @@ const CATEGORIES: Category[] = [
     intro: 'Étalés et collés à la paroi du tandoor, servis tout chauds.',
     dishes: [
       { name: 'Naan beurre', description: 'Pâte levée, ghee, cuit au tandoor.', image: '/food/026A4888.JPG', veg: true, spice: 0 },
-      { name: 'Cheese naan', description: 'Farci au fromage fondant.', image: '/food/026A4898.JPG', veg: true, spice: 0 },
+      { name: 'Cheese naan', description: 'Farci au fromage fondant.', image: '/food/026A4892.JPG', veg: true, spice: 0 },
       { name: 'Garlic naan', description: 'Ail, coriandre fraîche.', image: '/food/026A4891.JPG', veg: true, spice: 0 },
       { name: 'Kulcha oignon', description: 'Pain farci aux oignons et aux épices.', image: '/food/026A4892.JPG', veg: true, spice: 1 },
     ],
@@ -703,7 +703,7 @@ const SHADOWS = [
 const TILTS = ['-rotate-2', 'rotate-1', '-rotate-1', 'rotate-2'];
 
 const rootStyle = {
-  '--ink': '#1B0B2E',
+  '--ink': '#000000',
   '--cream': '#FFF4DC',
 } as CSSProperties;
 
@@ -1289,7 +1289,7 @@ export default function MenuSelection() {
   }, [from]);
 
   return (
-    <div style={rootStyle} className={`${body.className} bg-[var(--ink)]`}>
+    <div style={rootStyle} className={`${body.className} bg-[#FFD23F]`}>
       <style>{`
         @keyframes menu-pop {
           from { opacity: 0; transform: scale(.6) rotate(-10deg); }
@@ -1518,7 +1518,7 @@ export default function MenuSelection() {
                         </div>
                       )}
 
-                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/75 to-transparent p-4 pt-20 text-white">
+                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/25 to-transparent p-4 pt-20 text-white">
                         <h3 className={`${display.className} text-lg uppercase leading-tight`}>
                           {dish.name}
                         </h3>

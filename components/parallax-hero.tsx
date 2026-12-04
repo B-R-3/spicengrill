@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
+import Image from "next/image";
 
 export default function ParallaxHero() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -77,19 +78,17 @@ export default function ParallaxHero() {
         />
 
         {/* TITRE */}
-        <div className="relative z-30 ml-[8%] flex h-full flex-col items-start justify-center font-sans">
-          <motion.h1
-            style={{
-              x: titleX,
-              y: titleY,
-              fontFamily: '"Transadina", sans-serif',
-              fontWeight: 900,
-              fontStyle: "italic",
-            }}
-            className="text-6xl tracking-tight drop-shadow-[0_4px_20px_rgba(0,0,0,0.6)] md:text-8xl"
-          >
-            <span className="text-white">WINTER</span>{" "}
-            <span className="text-blue-500">ARC</span>
+        <div className="relative z-30 ml-[3%] flex h-full flex-col items-start justify-center">
+          <motion.h1 style={{ x: titleX, y: titleY }} className="m-0">
+            <Image
+              src="/winter_arc.png"
+              alt="Winter Arc"
+              width={1000}
+              height={200}
+              priority
+              sizes="(min-width: 668px) 20rem, 70vw"
+              className="h-auto w-[min(80vw,18rem)] drop-shadow-[0_4px_20px_rgba(0,0,0,0.6)] md:w-[35rem]"
+            />
           </motion.h1>
         </div>
 
@@ -111,20 +110,15 @@ export default function ParallaxHero() {
 
           {/* Titre : occupe uniquement la 2e moitié de l'image */}
           <div className="absolute inset-x-0 bottom-0 top-1/2 flex items-center justify-center px-[5vw]">
-            <h2
-              style={{
-                fontFamily: '"Transandina", sans-serif',
-                fontWeight: 900,
-                fontStyle: "italic",
-              }}
-              className="
-        text-center text-white
-        text-[clamp(2.25rem,9vw,8rem)]
-        leading-none tracking-tight
-        drop-shadow-[0_4px_20px_rgba(0,0,0,0.6)]
-      "
-            >
-              CULTURE <br /> OF<br />FLAVOR
+            <h2 className="m-0">
+              <Image
+                src="/culture.png"
+                alt="Culture of Flavor"
+                width={1200}
+                height={900}
+                sizes="(min-width: 768px) 40rem, 80vw"
+                className="h-auto w-[min(70vw,60rem)] max-h-full object-contain drop-shadow-[0_4px_20px_rgba(0,0,0,0.6)]"
+              />
             </h2>
           </div>
         </motion.div>
