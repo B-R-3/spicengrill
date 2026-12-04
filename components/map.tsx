@@ -110,7 +110,7 @@ const BUBBLE_LAYOUT = ["mr-6 sm:mr-14", "ml-6 sm:ml-14", "mr-3 sm:mr-8"];
 
 /* Palette : noir, blanc, un seul jaune. */
 const rootStyle = {
-  "--ink": "#1B0B2E",
+  "--ink": "#000000",
   "--accent": "#FBD200",
 } as CSSProperties;
 
@@ -149,7 +149,7 @@ export default function ReviewsMap() {
   const visible = REVIEWS.slice(page * PER_PAGE, page * PER_PAGE + PER_PAGE);
 
   return (
-    <div style={rootStyle} className={`${body.className} bg-[var(--ink)]`}>
+    <div style={rootStyle} className={`${body.className} bg-[#FFD23F]`}>
       <style>{`
         @keyframes rv-pop { from { opacity: 0; transform: translateY(26px) scale(.88); } to { opacity: 1; transform: none; } }
         @keyframes rv-drop { from { opacity: 0; transform: translateY(-24px); } to { opacity: 1; transform: none; } }
@@ -161,7 +161,7 @@ export default function ReviewsMap() {
 
       <section
         aria-labelledby="avis-titre"
-        className="relative overflow-hidden bg-[var(--accent)] px-5 py-[calc(2.5vw_+_3rem)] text-[var(--ink)] sm:px-8 lg:h-[100svh] lg:px-12 lg:py-[calc(2.5vw_+_1.5rem)] [clip-path:polygon(0_2.5vw,100%_0,100%_calc(100%_-_2.5vw),0_100%)]"
+        className="relative overflow-hidden bg-[var(--accent)] px-5 py-[calc(2.5vw_+_3rem)] text-[black] sm:px-8 lg:h-[100svh] lg:px-12 lg:py-[calc(2.5vw_+_1.5rem)] [clip-path:polygon(0_2.5vw,100%_0,100%_calc(100%_-_2.5vw),0_100%)]"
       >
         {/* Fond */}
         <div
